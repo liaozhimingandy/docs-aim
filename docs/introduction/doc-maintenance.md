@@ -65,7 +65,9 @@ npm run sync:github    # CI 内从 GitHub 读取（凭证走 Secrets）
 2. 代码围栏外的裸尖括号转成 `&lt;`，双大括号模板（Docker 的 `.Names` 之类）转成 HTML 实体（Vue 编译器会把它们当标签和插值解析）；
 3. `http://localhost...`、`http://127.0.0.1...` 的链接目标改写为协议相对的 `//localhost...`。
 
-第 3 条的原因值得记住：**VitePress 1.6 的 `ignoreDeadLinks`（含 `true` 与内置的 `'localhostLinks'`）对本机地址这类链接不生效**，已用最小用例复现，所以只能在内容层面处理，不要再去配置里加 `ignoreDeadLinks` 试图绕过。
+第 3 条在同步阶段处理，配置里同时保留 `ignoreDeadLinks` 对 `localhost` / `127.0.0.1` 的正则兜底。
+
+> 另一个必须记住的坑：VitePress 配置文件**必须**放在 `docs/.vitepress/`（`vitepress build docs` 以 `docs/` 为根）。曾放在仓库根 `.vitepress/`，结果整套配置（`base`、nav/sidebar、search、`withMermaid`）都没被加载，表现为「Mermaid 图只剩代码块」「改了 ignoreDeadLinks 没效果」。
 
 ## 本地构建与校验
 

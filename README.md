@@ -2,15 +2,16 @@
 
 AIM 各仓库的技术文档在这里集中归集、核对、发布。站点用 VitePress 构建，产出的静态站点**不依赖任何源仓库在线可访问**：所有内容在构建前已经落盘到本仓库。
 
-- 站点根目录：`docs/`
-- 构建产物：`docs/.vitepress/dist`（约 340 个页面）
-- 站点性质：内部工程文档，全部页面带 `noindex, nofollow`，**必须在内网/受限入口访问**
+- 站点根目录：`docs/`，VitePress 配置在 `docs/.vitepress/`（`config.mts` + `theme/`）
+- 站点 `base`：`/docs-aim/`（GitHub Pages 项目站点地址 `https://liaozhimingandy.github.io/docs-aim/`），本地预览也走 `http://localhost:5173/docs-aim/`
+- 构建产物：`docs/.vitepress/dist`
+- 站点性质：内部工程文档，页面带 `noindex, nofollow`（仅防搜索引擎收录，**不等于访问控制**）
 
 ## 本地怎么跑
 
 ```bash
 npm ci
-npm run docs:dev      # 本地写作预览 http://localhost:5173
+npm run docs:dev      # 本地写作预览 http://localhost:5173/docs-aim/
 npm run check         # 敏感信息扫描 + 元数据校验 + 死链校验 + 构建（提交前必跑）
 npm run preview       # 预览已构建产物
 ```
@@ -45,13 +46,15 @@ npm run preview       # 预览已构建产物
 | --- | --- | --- |
 | `docs-build.yml` | push / PR / 手动 | 锁文件安装 → 扫描 → 校验 → 构建 → 上传产物（PR 只构建，不发布） |
 | `docs-sync.yml` | 每天 02:00 UTC、手动、`repository_dispatch` | 从源仓库同步 → 生成索引 → 校验构建 → 有变化才提交 |
-| `docs-deploy.yml` | main push / 手动 | 构建成功后发布；未配置 `DOCS_SSH_*` 时只产出产物，不触碰线上 |
+| `docs-deploy.yml` | main push / 手动 | 校验并构建后，用 `actions/deploy-pages` 直接发布到 GitHub Pages（项目站点） |
 
 跨仓库触发需要源仓库新增 `integration/github-actions/notify-docs-repository.yml`（模板已提供，需自行复制并配置 `DOCS_DISPATCH_TOKEN`）。**本仓库不修改源仓库任何现有发布流程。**
 
 ## 部署与访问控制
 
-站点包含内部 API、拓扑、数据库设计和内部域名，不能公开。可选方式与配置项见 `docs/deployment/docs-site.md`，其中记录当前实际状态：托管主机与域名尚未确认，`docs.openaim.cn` 目前无 DNS 解析，本机无 nginx。
+站点发布在 GitHub Pages：`https://liaozhimingandy.github.io/docs-aim/`。仓库是公开仓库，**Pages 站点同样是公开可读的**，`noindex` 只防搜索引擎收录、不构成访问控制；如需限制访问，方案与其他注意点见 `docs/deployment/docs-site.md`。
+
+首次部署前需确认：仓库 Settings → Pages → Build and deployment → Source = **GitHub Actions**（`configure-pages` 带 `enablement: true` 会先尝试自动开启，失败则需手动点一次）。
 
 ## 文档状态约定
 

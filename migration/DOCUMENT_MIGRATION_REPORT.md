@@ -71,9 +71,9 @@
 | YAML `unknown escape` | Windows 路径反斜杠未转义 | `yamlEscape` 先转 `\\` 再转 `"` |
 | `Element is missing end tag` | 正文裸 `<userID>`、`<p align="center">` 未闭合 | `escapeAngleBrackets`：围栏外、行内代码外，`<` 后接字母/数字/`_`/`$`/`:`/`.`/`/`/`!` 一律转 `&lt;` |
 | `Error parsing JavaScript expression` | Docker 模板 `{{.Names}}` 被当 Vue 插值 | 整行把 `{{` 转 `&#123;&#123;` |
-| 4 个死链（`http://localhost:...`） | VitePress 把本机地址当站内链接；`ignoreDeadLinks` 对该形态不生效（已用最小用例复现） | 同步时把链接目标改写为协议相对 `//localhost:...`，同时剔除指向未同步文件的相对链接（降级为纯文本） |
+| 4 个死链（`http://localhost:...`） | VitePress 把本机地址当站内链接 | 同步时把链接目标改写为协议相对 `//localhost:...`，同时剔除指向未同步文件的相对链接（降级为纯文本）；配置里保留 `ignoreDeadLinks` 正则兜底 |
 
-配置层显式声明 `ignoreDeadLinks` 无效这一结论已写入 `docs/introduction/doc-maintenance.md`，避免后续重复踩坑。
+**后续更正（2026-12-28 第二轮）**：当时「`ignoreDeadLinks` 配置不生效」的判断是错的。真正原因是 VitePress 配置放在了仓库根 `.vitepress/`，而 `vitepress build docs` 以 `docs/` 为根、只读取 `docs/.vitepress/config.*`，导致整套配置（`base`、nav/sidebar、search、`withMermaid`）从未被加载——所以既要配置 `base: '/docs-aim/'`，也要把配置迁到 `docs/.vitepress/`，Mermaid 才真正生效。
 
 ## 6. 状态标注口径
 

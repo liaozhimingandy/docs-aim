@@ -1,23 +1,34 @@
 name: docs-deploy
 
+# 构建 VitePress 站点并发布到 GitHub Pages（项目站点：https://liaozhimingandy.github.io/docs-aim/）
+# 站点 base 已在 docs/.vitepress/config.mts 固定为 /docs-aim/，与仓库名一致。
+#
+# 前置（只需一次）：仓库 Settings → Pages → Build and deployment → Source 选择 "GitHub Actions"。
+# workflow 内的 actions/configure-pages 带 enablement: true，会尝试自动开启 Pages；
+# 若账号/仓库权限不允许自动开启，则需按上面手动点一次。
+
 on:
   push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - 'sources/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/docs-deploy.yml'
   workflow_dispatch:
-    inputs:
-      mode:
-        description: '发布模式'
-        required: true
-        default: artifact-only
-        type: choice
-        options: [artifact-only, rsync]
 
-concurrency:
-  group: docs-deploy
-  cancel-in-progress: false   # 不取消已开始的部署，多个发布任务串行
-
+# Pages 发布要求：GITHUB_TOKEN 具备 pages: write 与 id-token: write
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只允许一个 Pages 部署；不取消已开始的部署
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -30,66 +41,45 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm ci
-      - run: node scripts/scan-secrets.mjs
-      - run: node scripts/validate-docs.mjs
-      - run: node scripts/validate-links.mjs
-      - run: npm run docs:build
+      - name: 安装依赖（锁文件）
+        run: npm ci
 
-      - uses: actions/upload-artifact@v4
+      - name: 敏感信息扫描
+        run: node scripts/scan-secrets.mjs
+
+      - name: 文档元数据校验
+        run: node scripts/validate-docs.mjs
+
+      - name: 内部链接校验
+        run: node scripts/validate-links.mjs
+
+      - name: 构建站点
+        run: npm run docs:build
+
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v5
         with:
-          name: docs-site
+          enablement: true
+
+      - name: 上传站点产物
+        uses: actions/upload-pages-artifact@v3
+        with:
           path: docs/.vitepress/dist
-          retention-days: 14
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    # 只有构建成功才会进来；未配置部署主机时自动跳过，绝不覆盖线上文档
-    env:
-      DOCS_SSH_HOST: ${{ secrets.DOCS_SSH_HOST }}
-      DOCS_SSH_USER: ${{ secrets.DOCS_SSH_USER }}
-      DOCS_SSH_KEY: ${{ secrets.DOCS_SSH_KEY }}
-      DOCS_DEPLOY_DIR: ${{ secrets.DOCS_DEPLOY_DIR }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: docs-site
-          path: dist
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
-      - name: 部署前置检查
-        id: preflight
+      - name: 部署报告
         run: |
-          if [ -z "$DOCS_SSH_HOST" ] || [ -z "$DOCS_DEPLOY_DIR" ]; then
-            echo "skip=true" >> $GITHUB_OUTPUT
-            echo "未配置 DOCS_SSH_HOST / DOCS_DEPLOY_DIR，本次只产出构建产物，不发布。"
-          else
-            echo "skip=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: 配置 SSH
-        if: steps.preflight.outputs.skip == 'false'
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DOCS_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$DOCS_SSH_HOST" >> ~/.ssh/known_hosts
-
-      - name: 发布到文档站点目录
-        if: steps.preflight.outputs.skip == 'false'
-        run: |
-          # --delete 只作用于 DOCS_DEPLOY_DIR，且必须先确认为文档站点专用目录
-          rsync -az --delete --delay-updates \
-            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
-            dist/ "$DOCS_SSH_USER@$DOCS_SSH_HOST:$DOCS_DEPLOY_DIR/"
-
-      - name: 发布报告
-        run: |
-          echo "### 文档发布" >> $GITHUB_STEP_SUMMARY
+          echo "### GitHub Pages 部署" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          if [ "${{ steps.preflight.outputs.skip }}" = "true" ]; then
-            echo "- 结果：SKIP（未配置部署目标，产物见 Actions artifact）" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "- 结果：已发布到 \`$DOCS_DEPLOY_DIR\`" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "- 页面数：$(find dist -name '*.html' | wc -l)" >> $GITHUB_STEP_SUMMARY
+          echo "- 站点地址：${{ steps.deployment.outputs.page_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- 提交：${{ github.sha }}" >> $GITHUB_STEP_SUMMARY

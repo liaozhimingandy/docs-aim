@@ -1,60 +1,81 @@
 ---
 title: "文档站点部署"
-description: "本站点（docs-aim）的构建、发布与访问控制方案；当前状态与待确认项如实标注"
+description: "本站点（docs-aim）的构建、GitHub Pages 发布与访问控制现状"
 status: PARTIAL
 source:
   repository: docs-aim
-  path: ".github/workflows/、docs/deployment/docs-site.md"
+  path: ".github/workflows/docs-deploy.yml、docs/.vitepress/config.mts"
   commit: UNKNOWN
 lastVerified: 2026-12-28
 ---
 
 # 文档站点部署
 
-> **当前状态（2026-12-28）**：站点可在本地构建；**尚未部署到任何线上地址**。候选域名 `docs.openaim.cn` 当前无 DNS 解析；本机未发现 Nginx。以下方案是待确认的落地路径，不是已完成事实。
+> **当前状态（2026-12-28）**：站点通过 GitHub Actions 构建并发布到 **GitHub Pages 项目站点**：<https://liaozhimingandy.github.io/docs-aim/>。
+> 站点 `base` 固定为 `/docs-aim/`，放在 `docs/.vitepress/config.mts`。首次发布需仓库 Settings → Pages 的 Source 为 **GitHub Actions**。
 
-## 1. 为什么必须做访问控制
+## 1. 构建与配置位置
 
-内容包含内部 API、数据库结构、部署拓扑、内部域名与安全策略。**仓库是 Private 不代表站点是 Private**——一旦发布到公网静态托管，任何拿到地址的人都能读。
+VitePress 以 `docs/` 为站点根目录，因此配置文件必须位于 `docs/.vitepress/`：
 
-## 2. 可选方案（按推荐顺序）
+```
+docs/
+├── index.md
+├── .vitepress/
+│   ├── config.mts      # base、nav、sidebar、search、withMermaid(...)
+│   └── theme/
+│       ├── index.ts
+│       └── custom.css
+└── …文档
+```
 
-| 方案 | 做法 | 适用 | 代价 |
-| --- | --- | --- | --- |
-| A. 内部服务器 + Nginx Basic Auth | 构建产物放 `/var/www/docs-aim/`，Nginx 加 `auth_basic` | 已有内网服务器 | 需要账号分发；无 SSO |
-| B. VPN / 内网访问 | 仅内网或 VPN 可达，不做公网入口 | 团队都在内网 | 远程办公不便 |
-| C. 反向代理 + SSO | Nginx `auth_request` 接 OIDC（可复用 Logto） | 已有 SSO | 配置复杂度高 |
-| D. GitHub Pages（私有仓库） | 依赖账户套餐的私有 Pages 能力 | 团队规模小 | 不能假设一定可用，需实际验证 |
+> 注意：配置**必须**在 `docs/.vitepress/`。放到仓库根 `.vitepress/` 时 `vitepress build docs` 不会加载它，站点会退回默认英文主题、`withMermaid` 也不会生效（Mermaid 代码块只会被高亮成纯文本）。这是本轮实际踩过的坑。
 
-**推荐 A + B 起步**：内网 Nginx + Basic Auth，先可用再谈 SSO。
-
-## 3. 构建产物
-
-```powershell
+```bash
 npm ci
-npm run build          # 输出 .vitepress/dist
+npm run check        # 敏感信息扫描 + 元数据校验 + 链接校验 + 构建
+npm run docs:build   # 只构建，产物在 docs/.vitepress/dist
+npm run preview      # 预览构建产物（带 base 前缀）
 ```
 
 产物是纯静态文件，无服务端运行时依赖，不访问 Server / SDK 仓库。
 
-## 4. 发布流水线（已设计的三个 workflow）
+## 2. GitHub Pages 发布
 
-| workflow | 触发 | 行为 |
+| 项 | 值 |
+| --- | --- |
+| 触发 | `main` 分支 push（`docs/**`、`scripts/**`、`sources/**`、依赖与 workflow 变更）、手动 `workflow_dispatch` |
+| 工作流 | `.github/workflows/docs-deploy.yml` |
+| 权限 | `contents: read`、`pages: write`、`id-token: write` |
+| 并发 | `group: pages`，`cancel-in-progress: false`，多个发布串行，不取消已开始的部署 |
+| 步骤 | `npm ci` → 扫描 → 校验 → `vitepress build docs` → `actions/configure-pages` → `actions/upload-pages-artifact` → `actions/deploy-pages` |
+| 失败保护 | 构建/校验失败时 `deploy` job 不会执行，线上版本保持上一次成功部署 |
+| 站点地址 | `https://liaozhimingandy.github.io/docs-aim/` |
+| 仓库名依赖 | `base: '/docs-aim/'` 与仓库名一致；改仓库名需同步改 `base` |
+
+### 首次开启 Pages（只需一次）
+
+1. 打开仓库 Settings → Pages；
+2. Build and deployment → Source 选择 **GitHub Actions**；
+3. 推送到 `main` 或手动运行 `docs-deploy` 工作流，等 `deploy` job 完成后站点即可访问。
+
+`docs-deploy.yml` 里的 `actions/configure-pages@v5` 带了 `enablement: true`，会尝试用工作流令牌自动开启 Pages；若仓库/账号策略不允许，会报错并提示按上面手动设置。
+
+## 3. 访问控制
+
+**必须知道的事实**：`liaozhimingandy/docs-aim` 是公开仓库，GitHub Pages 站点同样公开可读。页面里的 `robots: noindex, nofollow` 只阻止搜索引擎收录，**不构成访问控制**。
+
+| 方案 | 做法 | 代价 |
 | --- | --- | --- |
-| `docs-build.yml` | PR、默认分支 push、手动 | `npm ci` → 校验 → 构建，PR 只构建不部署 |
-| `docs-sync.yml` | 定时（每日）、手动、`repository_dispatch` | 从源仓库同步 `reference/` 文档并记录 Commit |
-| `docs-deploy.yml` | 默认分支构建成功后 | 串行部署；**构建失败不覆盖线上** |
+| A. 保持公开 + noindex | 当前做法 | 知道地址即可读，含内部 API / 拓扑 / 数据库设计 |
+| B. 转私有仓库 + 企业版 Pages | 私有仓库需 GitHub Enterprise 才支持 Pages | 需付费套餐 |
+| C. 内部服务器 + Nginx Basic Auth | 产物同步到 `/var/www/docs-aim/`，Nginx 加 `auth_basic` | 需内网主机与账号分发 |
+| D. 反向代理 + SSO | Nginx `auth_request` 接 OIDC（可复用 Logto） | 配置复杂 |
 
-## 5. 部署前必须确认的三件事
+如果文档包含的敏感度不允许公开，应改用 A/B 之外的方案（另建私有托管，Pages 仅作为预览）。
 
-1. **目标服务器与目录**：具体主机、`/var/www/docs-aim/` 是否可用、是否有写权限。
-2. **访问控制方式**：Basic Auth 账号从哪来（LDAP / 手工 htpasswd），还是走 VPN。
-3. **域名与证书**：`docs.openaim.cn` 是否使用；若用，需先配置 DNS 与证书（可复用自签 CA 或单独签发）。
+## 4. 内容安全
 
-> 这三项确认前，`docs-deploy.yml` 只保留占位步骤，不会误发布。
-
-## 6. 内容安全
-
-- `head` 中已加 `robots: noindex, nofollow`，避免被搜索引擎收录。
-- 同步脚本对源文档做敏感信息扫描（Token、私钥、密码模式），命中即失败。
+- `head` 里 `robots: noindex, nofollow`；
+- 同步与 CI 均执行敏感信息扫描（私钥、GitHub Token、AK、明文口令、带密码连接串），命中真实密钥直接失败；
 - 文档中不写真实密钥、服务器口令、内网 IP 清单。

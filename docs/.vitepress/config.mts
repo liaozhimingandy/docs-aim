@@ -6,6 +6,8 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
 export default withMermaid(
   defineConfig({
     lang: 'zh-CN',
+    // GitHub Pages 项目站点地址为 https://<user>.github.io/docs-aim/，因此站点根路径必须是 /docs-aim/
+    base: '/docs-aim/',
     title: 'AIM 技术文档',
     description: 'AIM 即时通讯系统内部技术文档中心：架构、服务端、SDK、API 协议、客户端、数据库、部署运维',
     srcExclude: ['**/README.md', '**/node_modules/**'],
