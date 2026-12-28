@@ -1,0 +1,73 @@
+name: docs-sync
+
+on:
+  schedule:
+    # 每天 02:00 UTC（北京时间 10:00）检查一次源仓库文档变化
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: '同步来源模式'
+        required: true
+        default: github
+        type: choice
+        options: [github, local]
+  repository_dispatch:
+    types: [docs-updated]
+
+concurrency:
+  group: docs-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 同步源仓库文档
+        env:
+          # 细粒度 PAT 或 GitHub App token，只需源仓库的 Contents: Read
+          GITHUB_TOKEN: ${{ secrets.DOCS_SOURCE_TOKEN }}
+        run: node scripts/sync-sources.mjs --source=github
+
+      - name: 重新生成文档索引
+        run: node scripts/generate-doc-index.mjs
+
+      - name: 校验
+        run: |
+          node scripts/scan-secrets.mjs
+          node scripts/validate-docs.mjs
+          node scripts/validate-links.mjs
+          npm run docs:build
+
+      - name: 提交变更（仅当同步区或版本记录有变化）
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "没有文档变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "docs-sync-bot"
+          git config user.email "docs-sync-bot@users.noreply.github.com"
+          git add docs sources
+          git commit -m "chore(docs): sync source docs $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+
+      - name: 同步报告
+        run: |
+          echo "### 文档同步结果" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          cat sources/SOURCE_VERSIONS.md >> $GITHUB_STEP_SUMMARY

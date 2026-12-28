@@ -1,0 +1,925 @@
+{
+  "generatedAt": "2026-12-28T07:38:57.433Z",
+  "dryRun": false,
+  "copied": 131,
+  "skipped": 0,
+  "rows": [
+    {
+      "repo": "docs",
+      "from": "PROJECT_OVERVIEW.md",
+      "to": "docs\\introduction\\overview.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "PRODUCT_OVERVIEW.md",
+      "to": "docs\\introduction\\product-status.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\SYSTEM_ARCHITECTURE.md",
+      "to": "docs\\architecture\\system-overview.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\SERVICE_BOUNDARIES.md",
+      "to": "docs\\architecture\\service-boundaries.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\DATA_FLOW.md",
+      "to": "docs\\architecture\\data-flow.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\AUTHENTICATION_ARCHITECTURE.md",
+      "to": "docs\\architecture\\authentication.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\MESSAGE_AND_REALTIME_ARCHITECTURE.md",
+      "to": "docs\\architecture\\message-architecture.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\RTC_ARCHITECTURE.md",
+      "to": "docs\\architecture\\rtc-architecture.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\STORAGE_ARCHITECTURE.md",
+      "to": "docs\\architecture\\storage-architecture.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\OFFICIAL_ACCOUNT_AND_EPHEMERAL_ARCHITECTURE.md",
+      "to": "docs\\architecture\\official-account.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\OFFICIAL_ACCOUNT_AND_EPHEMERAL_ARCHITECTURE.md",
+      "to": "docs\\architecture\\ephemeral-message.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\DATA_FLOW.md",
+      "to": "docs\\architecture\\business-flows.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "security\\SECURITY_ARCHITECTURE.md",
+      "to": "docs\\architecture\\security.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0001-go-sdk-core-artifacts.md",
+      "to": "docs\\adr\\decisions\\ADR-0001-go-sdk-core-artifacts.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0002-account-center-identity-mapping.md",
+      "to": "docs\\adr\\decisions\\ADR-0002-account-center-identity-mapping.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0003-postgres-redis-env-isolation.md",
+      "to": "docs\\adr\\decisions\\ADR-0003-postgres-redis-env-isolation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0004-rustfs-object-storage.md",
+      "to": "docs\\adr\\decisions\\ADR-0004-rustfs-object-storage.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0005-nginx-entry-and-ports.md",
+      "to": "docs\\adr\\decisions\\ADR-0005-nginx-entry-and-ports.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "architecture\\adr\\ADR-0006-official-account-and-ephemeral.md",
+      "to": "docs\\adr\\decisions\\ADR-0006-official-account-and-ephemeral.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\API_OVERVIEW.md",
+      "to": "docs\\api\\overview.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\REST_API_CORE.md",
+      "to": "docs\\api\\rest\\core.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\REST_API_OFFICIAL_RTC_STICKER.md",
+      "to": "docs\\api\\rest\\official-rtc-sticker.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\WEBSOCKET_PROTOCOL.md",
+      "to": "docs\\api\\websocket\\protocol.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\EVENT_CATALOG.md",
+      "to": "docs\\api\\events.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "api\\ERROR_CODES.md",
+      "to": "docs\\api\\errors.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "sdk\\SDK_ARCHITECTURE.md",
+      "to": "docs\\sdk\\architecture.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "sdk\\SDK_API_REFERENCE.md",
+      "to": "docs\\sdk\\api-reference.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "sdk\\SDK_BUILD_ARTIFACTS.md",
+      "to": "docs\\sdk\\build.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "clients\\android\\ANDROID_GUIDE.md",
+      "to": "docs\\clients\\android\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "clients\\ios\\IOS_GUIDE.md",
+      "to": "docs\\clients\\ios\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "clients\\web\\WEB_GUIDE.md",
+      "to": "docs\\clients\\web\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "chat",
+      "from": "docs\\DESIGN_SYSTEM.md",
+      "to": "docs\\clients\\android\\design-system.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "chat-ios",
+      "from": "docs\\android-parity.md",
+      "to": "docs\\clients\\ios\\parity.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "database\\DATABASE_SCHEMA.md",
+      "to": "docs\\database\\schema.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "database\\DATA_DICTIONARY.md",
+      "to": "docs\\database\\relationships.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "database\\SERVER_TABLE_DICTIONARY.md",
+      "to": "docs\\database\\data-dictionary.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "database\\CLIENT_SQLITE_SCHEMA.md",
+      "to": "docs\\database\\client-sqlite.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "database\\MIGRATION_GUIDE.md",
+      "to": "docs\\database\\migrations.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "integration\\THIRD_PARTY_INTEGRATIONS.md",
+      "to": "docs\\integration\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "deployment\\DEPLOYMENT_OVERVIEW.md",
+      "to": "docs\\deployment\\overview.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "deployment\\COMPOSE_AND_INFRA.md",
+      "to": "docs\\deployment\\docker.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "deployment\\CONFIGURATION_REFERENCE.md",
+      "to": "docs\\deployment\\environment.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "deployment\\PORTS_DOMAINS_TLS.md",
+      "to": "docs\\deployment\\domains.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "deployment\\UPGRADE_AND_ROLLBACK.md",
+      "to": "docs\\deployment\\upgrade.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "operations\\OPERATIONS_AND_TROUBLESHOOTING.md",
+      "to": "docs\\operations\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "development\\DEVELOPMENT_AND_BUILD.md",
+      "to": "docs\\development\\build.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "development\\CI_CD.md",
+      "to": "docs\\development\\ci-cd.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "DOCUMENTATION_STANDARDS.md",
+      "to": "docs\\development\\coding-standards.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "templates\\DOCUMENT_TEMPLATES.md",
+      "to": "docs\\development\\doc-templates.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "release\\VERSIONING_AND_RELEASE.md",
+      "to": "docs\\release\\index.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "aim-server",
+      "from": "docs\\AIM_V1_COMPATIBILITY_MATRIX.md",
+      "to": "docs\\release\\compatibility.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "audit\\DOCUMENTATION_AUDIT_REPORT.md",
+      "to": "docs\\audit\\quality\\documentation-audit-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "audit\\DOCUMENTATION_GAP_REGISTER.md",
+      "to": "docs\\audit\\quality\\documentation-gap-register.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "audit\\DOCUMENTATION_IMPLEMENTATION_REPORT.md",
+      "to": "docs\\audit\\quality\\documentation-implementation-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "audit\\DOCUMENTATION_VALIDATION_REPORT.md",
+      "to": "docs\\audit\\quality\\documentation-validation-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\00-overview.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\00-overview.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\01-source-structure.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\01-source-structure.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\02-module-dependencies.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\02-module-dependencies.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\03-lifecycle.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\03-lifecycle.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\04-network.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\04-network.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\05-message.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\05-message.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\06-conversation-contact-group.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\06-conversation-contact-group.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\07-storage.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\07-storage.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\08-event-system.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\08-event-system.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\09-platform-support.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\09-platform-support.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\10-server-integration.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\10-server-integration.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\11-yourim-adaptation.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\11-yourim-adaptation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\12-risks-and-issues.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\12-risks-and-issues.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit\\13-license-review.md",
+      "to": "docs\\audit\\historical\\openim-sdk-core-audit\\13-license-review.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_ANDROID_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-android-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_BUG_FIX_REPORT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-bug-fix-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_BUG_FIX_ROUND2_REPORT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-bug-fix-round2-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_CROSS_PLATFORM_TEST_REPORT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-cross-platform-test-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_DATABASE_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-database-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_FINAL_QUALITY_REPORT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-final-quality-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_FULL_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-full-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_IOS_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-ios-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_PERFORMANCE_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-performance-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_SDK_CORE_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-sdk-core-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_SECURITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-security-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_SERVER_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-server-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "audit",
+      "from": "AIM_WEB_AUDIT.md",
+      "to": "docs\\audit\\historical\\cross-repo\\aim-web-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_ANDROID_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-android-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_CODE_QUALITY_BASELINE.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-code-quality-baseline.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_CODE_QUALITY_FINAL_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-code-quality-final-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_CODE_QUALITY_FIX_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-code-quality-fix-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_CROSS_PLATFORM_CONSISTENCY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-cross-platform-consistency-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_DEPENDENCY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-dependency-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_IOS_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-ios-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_SDK_CORE_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-sdk-core-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_SECURITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-security-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_SERVER_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-server-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_TEST_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-test-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-code",
+      "from": "AIM_WEB_CODE_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-code-quality\\aim-web-code-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_ANDROID_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-android-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_CODE_DEDUPLICATION_AND_REFACTOR_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-code-deduplication-and-refactor-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_DEPENDENCY_SECURITY_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-dependency-security-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_IOS_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-ios-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_SDK_CORE_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-sdk-core-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_SERVER_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-server-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_V27_1_0_BETA_QUALITY_FINAL_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-v27-1-0-beta-quality-final-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_V27_1_0_BETA_RELEASE_READINESS.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-v27-1-0-beta-release-readiness.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_V27_1_0_BETA_TEST_REPORT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-v27-1-0-beta-test-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-quality",
+      "from": "AIM_WEB_QUALITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\v27-quality\\aim-web-quality-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_API.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-api.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_ARCHITECTURE_AUDIT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-architecture-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_DATABASE_DESIGN.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-database-design.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_DEPLOYMENT_NOTES.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-deployment-notes.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_E2E_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-e2e-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_IMPLEMENTATION_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-implementation-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_IOS_BUILD_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-ios-build-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_P2_FINAL_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-p2-final-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_P2_REAUDIT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-p2-reaudit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_PROTOCOL.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-protocol.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_PUSH_INTEGRATION.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-push-integration.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_SCHEDULER_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-scheduler-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_SECURITY_AUDIT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-security-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_SECURITY_COMPLETION.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-security-completion.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_TEST_REPORT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-test-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-official",
+      "from": "AIM_OFFICIAL_ACCOUNT_VS_AIM_TEAM_AUDIT.md",
+      "to": "docs\\audit\\historical\\official-account\\aim-official-account-vs-aim-team-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_ANDROID_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-android-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_ARCHITECTURE.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-architecture.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_BASELINE_AUDIT.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-baseline-audit.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_EVENT_PROTOCOL.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-event-protocol.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_FINAL_REPORT.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-final-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_IOS_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-ios-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_PUSH_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-push-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_SDK_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-sdk-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_SERVER_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-server-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_TEST_REPORT.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-test-report.md",
+      "status": "COPIED",
+      "note": ""
+    },
+    {
+      "repo": "reports-team",
+      "from": "AIM_TEAM_ACCOUNT_WEB_IMPLEMENTATION.md",
+      "to": "docs\\audit\\historical\\team-account\\aim-team-account-web-implementation.md",
+      "status": "COPIED",
+      "note": ""
+    }
+  ]
+}

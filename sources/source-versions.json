@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-28T07:41:33.017Z",
+  "mode": "local",
+  "sources": [
+    {
+      "name": "aim-server",
+      "repository": "git@github.com:liaozhimingandy/aim-server.git",
+      "branch": "feat/ephemeral-messages",
+      "commit": "ee8dafa3678b959e5d3c60cc7bac731574591acc",
+      "target": "docs/server/reference",
+      "files": 58,
+      "syncedAt": "2026-12-28T07:41:32.273Z"
+    },
+    {
+      "name": "aim-sdk-core",
+      "repository": "git@github.com:liaozhimingandy/aim-sdk-core.git",
+      "branch": "feat/official-account",
+      "commit": "975f9d730f9137fd272c50af92f1dcf0fc2579cf",
+      "target": "docs/sdk/reference",
+      "files": 41,
+      "syncedAt": "2026-12-28T07:41:32.536Z"
+    },
+    {
+      "name": "chat-android",
+      "repository": "git@github.com:liaozhimingandy/chat.git",
+      "branch": "fix/audit-video-http-client",
+      "commit": "8e2d2e6947189d3d7d78ecca8d5d355c57ac7eb6",
+      "target": "docs/clients/android/reference",
+      "files": 24,
+      "syncedAt": "2026-12-28T07:41:32.775Z"
+    },
+    {
+      "name": "chat-ios",
+      "repository": "git@github.com:liaozhimingandy/chat-ios.git",
+      "branch": "feat/v27-quality",
+      "commit": "806509086eede73a103941df668b7bf086c78d56",
+      "target": "docs/clients/ios/reference",
+      "files": 7,
+      "syncedAt": "2026-12-28T07:41:33.016Z"
+    }
+  ]
+}

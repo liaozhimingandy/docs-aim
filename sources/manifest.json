@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "name": "aim-server",
+      "repository": "git@github.com:liaozhimingandy/aim-server.git",
+      "branch": "main",
+      "localPath": "D:\\temp\\im\\workspace\\aim-server",
+      "sourceDocs": ["README.md", "docs/**/*.md"],
+      "targetPath": "docs/server/reference",
+      "enabled": true
+    },
+    {
+      "name": "aim-sdk-core",
+      "repository": "git@github.com:liaozhimingandy/aim-sdk-core.git",
+      "branch": "main",
+      "localPath": "D:\\temp\\im\\workspace\\aim-core-sdk",
+      "sourceDocs": ["README.md", "docs/**/*.md"],
+      "targetPath": "docs/sdk/reference",
+      "enabled": true
+    },
+    {
+      "name": "chat-android",
+      "repository": "git@github.com:liaozhimingandy/chat.git",
+      "branch": "main",
+      "localPath": "D:\\temp\\im\\chat",
+      "sourceDocs": ["docs/**/*.md"],
+      "targetPath": "docs/clients/android/reference",
+      "enabled": true
+    },
+    {
+      "name": "chat-ios",
+      "repository": "git@github.com:liaozhimingandy/chat-ios.git",
+      "branch": "main",
+      "localPath": "D:\\temp\\im\\chat-ios",
+      "sourceDocs": ["docs/**/*.md"],
+      "targetPath": "docs/clients/ios/reference",
+      "enabled": true
+    },
+    {
+      "name": "aim-web",
+      "repository": "git@github.com:liaozhimingandy/aim-web-demo.git",
+      "branch": "main",
+      "localPath": "/home/user/aim-web",
+      "sourceDocs": ["docs/**/*.md", "reports/**/*.md"],
+      "targetPath": "docs/clients/web/reference",
+      "enabled": true
+    }
+  ]
+}

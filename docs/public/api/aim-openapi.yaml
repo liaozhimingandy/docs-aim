@@ -1,0 +1,563 @@
+openapi: 3.0.3
+info:
+  title: AIM Server API
+  version: 27.1.0-beta
+  description: |
+    AIM 服务端 REST API 规范（核心子集）。
+
+    **覆盖声明（必读）**
+    - 本规范覆盖经核对的核心接口，用于统一错误模型、认证方式与示例口径。
+    - 服务端实际注册 257 处方法（20 个分组），全量清单见 `docs/api/API_OVERVIEW.md`
+      与 `docs/api/REST_API_CORE.md`、`docs/api/REST_API_OFFICIAL_RTC_STICKER.md`。
+    - 未收录进本文件的接口不代表不存在；新增接口应同步补齐本规范。
+    - 字段以 `third_party/aim-protocol` DTO 为唯一权威，本文件示例中的值为假数据。
+  contact:
+    name: AIM 团队
+servers:
+  - url: https://api.aim.alsoapp.com
+    description: 生产（测试阶段域名可能解析到局域网地址）
+  - url: http://127.0.0.1:10002
+    description: 本地开发直连 aim-api
+tags:
+  - name: auth
+    description: 认证与 Token
+  - name: message
+    description: 消息
+  - name: conversation
+    description: 会话
+  - name: friend
+    description: 好友
+  - name: group
+    description: 群组
+  - name: object
+    description: 对象存储
+  - name: official
+    description: 官方账号
+  - name: rtc
+    description: 音视频通话
+  - name: sticker
+    description: 表情
+security:
+  - tokenAuth: []
+components:
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: token
+      description: AIM accessToken（由 /auth/logto/exchange 获取）
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [errCode]
+      properties:
+        errCode:
+          type: integer
+          example: 1001
+        errMsg:
+          type: string
+          example: "输入参数错误"
+        errDlgID:
+          type: string
+        reqID:
+          type: string
+    Pagination:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          minimum: 1
+          default: 1
+        showNumber:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    TokenPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          example: "<ACCESS_TOKEN>"
+        refreshToken:
+          type: string
+          example: "<REFRESH_TOKEN>"
+        accessTokenExpiresIn:
+          type: integer
+          description: 秒
+          example: 7200
+        userID:
+          type: string
+          example: "u_00000000-0000-7000-8000-000000000001"
+    Episode:
+      type: object
+      description: 通用业务响应包装
+      properties:
+        errCode:
+          type: integer
+        errMsg:
+          type: string
+        data:
+          type: object
+paths:
+  /auth/logto/exchange:
+    post:
+      tags: [auth]
+      summary: Logto token 换 AIM token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [logtoToken]
+              properties:
+                logtoToken:
+                  type: string
+                  example: "<LOGTO_ACCESS_TOKEN>"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TokenPair"
+        "401":
+          description: 凭证无效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/token/refresh:
+    post:
+      tags: [auth]
+      summary: 刷新 accessToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                  example: "<REFRESH_TOKEN>"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TokenPair"
+  /msg/send_msg:
+    post:
+      tags: [message]
+      summary: 发送消息（按 clientMsgID 幂等）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conversationID, clientMsgID, contentType, content]
+              properties:
+                conversationID:
+                  type: string
+                  example: "si_u_...0001$u_...0002"
+                clientMsgID:
+                  type: string
+                  description: 客户端生成，幂等键
+                  example: "c_01J0000000000000000000000"
+                contentType:
+                  type: integer
+                  example: 101
+                content:
+                  type: string
+                  description: JSON 字符串，结构随 contentType 而定
+                  example: "{\"content\":\"hello\"}"
+      responses:
+        "200":
+          description: 成功（重复提交返回首次结果）
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          clientMsgID:
+                            type: string
+                          serverMsgID:
+                            type: string
+                          seq:
+                            type: string
+                            description: 数据库为 BIGINT，传输为字符串
+                            example: "1042"
+                          sendTime:
+                            type: integer
+                            format: int64
+  /msg/newest_seq:
+    post:
+      tags: [message]
+      summary: 查询会话最新 seq
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conversationIDs]
+              properties:
+                conversationIDs:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          maxSeqs:
+                            type: object
+                            additionalProperties:
+                              type: string
+  /msg/pull_msg_by_seq:
+    post:
+      tags: [message]
+      summary: 按 seq 补拉消息
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conversationID, beginSeq]
+              properties:
+                conversationID:
+                  type: string
+                beginSeq:
+                  type: string
+                endSeq:
+                  type: string
+                count:
+                  type: integer
+                  maximum: 100
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          msgs:
+                            type: array
+                            items:
+                              type: object
+  /conversation/get_sorted_conversation_list:
+    post:
+      tags: [conversation]
+      summary: 会话列表（置顶优先 + 时间倒序）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Pagination"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                          conversations:
+                            type: array
+                            items:
+                              type: object
+  /friend/get_friend_list:
+    post:
+      tags: [friend]
+      summary: 好友列表
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pageNumber:
+                  type: integer
+                  default: 1
+                showNumber:
+                  type: integer
+                  default: 20
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+  /group/create_group:
+    post:
+      tags: [group]
+      summary: 创建群组（groupID 为 UUIDv7，g_ 前缀）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberUserIDs]
+              properties:
+                groupName:
+                  type: string
+                  example: "示例群"
+                memberUserIDs:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          groupID:
+                            type: string
+                            example: "g_00000000-0000-7000-8000-000000000001"
+  /object/avatar_upload:
+    post:
+      tags: [object]
+      summary: 上传头像（独立分组，永久保留）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          url:
+                            type: string
+                            example: "https://file.aim.alsoapp.com/aim/avatar/u_0001/1.png"
+                          objectName:
+                            type: string
+  /official/accounts:
+    post:
+      tags: [official]
+      summary: 官方账号列表
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                pageNumber:
+                  type: integer
+                  default: 1
+                showNumber:
+                  type: integer
+                  default: 20
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+  /official/account/follow:
+    post:
+      tags: [official]
+      summary: 关注官方账号
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [official_account_id]
+              properties:
+                official_account_id:
+                  type: string
+                  example: "oa_aim_security"
+      responses:
+        "200":
+          description: 成功
+        "429":
+          description: 触发限流（errCode=1952）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /official/broadcast/preview:
+    post:
+      tags: [official]
+      summary: 广播预览（返回目标数）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [official_account_id]
+              properties:
+                official_account_id:
+                  type: string
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          total_targets:
+                            type: integer
+  /rtc/start_call:
+    post:
+      tags: [rtc]
+      summary: 发起单聊通话（服务端签发 LiveKit Token）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userID, mediaType]
+              properties:
+                userID:
+                  type: string
+                mediaType:
+                  type: string
+                  enum: [audio, video]
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Episode"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          callID:
+                            type: string
+                          room:
+                            type: string
+                            example: "aim-c_01J..."
+                          token:
+                            type: string
+                          url:
+                            type: string
+                            example: "wss://rtc.aim.alsoapp.com"
+        "409":
+          description: 通话状态冲突（errCode=1804）或已在通话中
+  /sticker/packs:
+    post:
+      tags: [sticker]
+      summary: 表情包市场列表
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                pageNumber:
+                  type: integer
+                showNumber:
+                  type: integer
+      responses:
+        "200":
+          description: 成功

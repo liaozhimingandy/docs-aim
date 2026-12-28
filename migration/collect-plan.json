@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "lastVerified": "2026-12-28",
+  "roots": {
+    "docs": "D:\\temp\\im\\docs",
+    "aim-server": "D:\\temp\\im\\workspace\\aim-server",
+    "aim-sdk-core": "D:\\temp\\im\\workspace\\aim-core-sdk",
+    "chat": "D:\\temp\\im\\chat",
+    "chat-ios": "D:\\temp\\im\\chat-ios",
+    "audit": "D:\\temp\\im\\audit",
+    "reports-code": "D:\\temp\\im\\AIM_v27.1.0-beta_code_quality_reports",
+    "reports-quality": "D:\\temp\\im\\AIM_v27.1.0-beta_quality_reports",
+    "reports-official": "D:\\temp\\im\\AIM_v27.1.0-beta_official_account_reports",
+    "reports-team": "D:\\temp\\im\\AIM_v27.1.0-beta_team_account_reports"
+  },
+  "repoNames": {
+    "docs": "aim-docs-legacy",
+    "aim-server": "aim-server",
+    "aim-sdk-core": "aim-sdk-core",
+    "chat": "chat (Android)",
+    "chat-ios": "chat-ios (iOS)",
+    "audit": "aim-audit-reports",
+    "reports-code": "v27.1.0-beta-code-quality-reports",
+    "reports-quality": "v27.1.0-beta-quality-reports",
+    "reports-official": "v27.1.0-beta-official-account-reports",
+    "reports-team": "v27.1.0-beta-team-account-reports"
+  },
+  "items": [
+    {
+      "repo": "docs",
+      "from": "PROJECT_OVERVIEW.md",
+      "to": "introduction/overview.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "PRODUCT_OVERVIEW.md",
+      "to": "introduction/product-status.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/SYSTEM_ARCHITECTURE.md",
+      "to": "architecture/system-overview.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/SERVICE_BOUNDARIES.md",
+      "to": "architecture/service-boundaries.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/DATA_FLOW.md",
+      "to": "architecture/data-flow.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/AUTHENTICATION_ARCHITECTURE.md",
+      "to": "architecture/authentication.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/MESSAGE_AND_REALTIME_ARCHITECTURE.md",
+      "to": "architecture/message-architecture.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/RTC_ARCHITECTURE.md",
+      "to": "architecture/rtc-architecture.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/STORAGE_ARCHITECTURE.md",
+      "to": "architecture/storage-architecture.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/OFFICIAL_ACCOUNT_AND_EPHEMERAL_ARCHITECTURE.md",
+      "to": "architecture/official-account.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/OFFICIAL_ACCOUNT_AND_EPHEMERAL_ARCHITECTURE.md",
+      "to": "architecture/ephemeral-message.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/DATA_FLOW.md",
+      "to": "architecture/business-flows.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "security/SECURITY_ARCHITECTURE.md",
+      "to": "architecture/security.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0001-go-sdk-core-artifacts.md",
+      "to": "adr/decisions/ADR-0001-go-sdk-core-artifacts.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0002-account-center-identity-mapping.md",
+      "to": "adr/decisions/ADR-0002-account-center-identity-mapping.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0003-postgres-redis-env-isolation.md",
+      "to": "adr/decisions/ADR-0003-postgres-redis-env-isolation.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0004-rustfs-object-storage.md",
+      "to": "adr/decisions/ADR-0004-rustfs-object-storage.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0005-nginx-entry-and-ports.md",
+      "to": "adr/decisions/ADR-0005-nginx-entry-and-ports.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "architecture/adr/ADR-0006-official-account-and-ephemeral.md",
+      "to": "adr/decisions/ADR-0006-official-account-and-ephemeral.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/API_OVERVIEW.md",
+      "to": "api/overview.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/REST_API_CORE.md",
+      "to": "api/rest/core.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/REST_API_OFFICIAL_RTC_STICKER.md",
+      "to": "api/rest/official-rtc-sticker.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/WEBSOCKET_PROTOCOL.md",
+      "to": "api/websocket/protocol.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/EVENT_CATALOG.md",
+      "to": "api/events.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "api/ERROR_CODES.md",
+      "to": "api/errors.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "sdk/SDK_ARCHITECTURE.md",
+      "to": "sdk/architecture.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "sdk/SDK_API_REFERENCE.md",
+      "to": "sdk/api-reference.md",
+      "status": "PARTIAL"
+    },
+    {
+      "repo": "docs",
+      "from": "sdk/SDK_BUILD_ARTIFACTS.md",
+      "to": "sdk/build.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "clients/android/ANDROID_GUIDE.md",
+      "to": "clients/android/index.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "clients/ios/IOS_GUIDE.md",
+      "to": "clients/ios/index.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "clients/web/WEB_GUIDE.md",
+      "to": "clients/web/index.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "chat",
+      "from": "docs/DESIGN_SYSTEM.md",
+      "to": "clients/android/design-system.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "chat-ios",
+      "from": "docs/android-parity.md",
+      "to": "clients/ios/parity.md",
+      "status": "PARTIAL"
+    },
+    {
+      "repo": "docs",
+      "from": "database/DATABASE_SCHEMA.md",
+      "to": "database/schema.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "database/DATA_DICTIONARY.md",
+      "to": "database/relationships.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "database/SERVER_TABLE_DICTIONARY.md",
+      "to": "database/data-dictionary.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "database/CLIENT_SQLITE_SCHEMA.md",
+      "to": "database/client-sqlite.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "database/MIGRATION_GUIDE.md",
+      "to": "database/migrations.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "integration/THIRD_PARTY_INTEGRATIONS.md",
+      "to": "integration/index.md",
+      "status": "PARTIAL"
+    },
+    {
+      "repo": "docs",
+      "from": "deployment/DEPLOYMENT_OVERVIEW.md",
+      "to": "deployment/overview.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "deployment/COMPOSE_AND_INFRA.md",
+      "to": "deployment/docker.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "deployment/CONFIGURATION_REFERENCE.md",
+      "to": "deployment/environment.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "deployment/PORTS_DOMAINS_TLS.md",
+      "to": "deployment/domains.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "deployment/UPGRADE_AND_ROLLBACK.md",
+      "to": "deployment/upgrade.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "operations/OPERATIONS_AND_TROUBLESHOOTING.md",
+      "to": "operations/index.md",
+      "status": "PARTIAL"
+    },
+    {
+      "repo": "docs",
+      "from": "development/DEVELOPMENT_AND_BUILD.md",
+      "to": "development/build.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "development/CI_CD.md",
+      "to": "development/ci-cd.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "DOCUMENTATION_STANDARDS.md",
+      "to": "development/coding-standards.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "templates/DOCUMENT_TEMPLATES.md",
+      "to": "development/doc-templates.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "release/VERSIONING_AND_RELEASE.md",
+      "to": "release/index.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "aim-server",
+      "from": "docs/AIM_V1_COMPATIBILITY_MATRIX.md",
+      "to": "release/compatibility.md",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "repo": "docs",
+      "from": "audit/*.md",
+      "to": "audit/quality",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "docs",
+      "from": "openim-sdk-core-audit/*.md",
+      "to": "audit/historical/openim-sdk-core-audit",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "audit",
+      "from": "*.md",
+      "to": "audit/historical/cross-repo",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "reports-code",
+      "from": "*.md",
+      "to": "audit/historical/v27-code-quality",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "reports-quality",
+      "from": "*.md",
+      "to": "audit/historical/v27-quality",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "reports-official",
+      "from": "*.md",
+      "to": "audit/historical/official-account",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "repo": "reports-team",
+      "from": "*.md",
+      "to": "audit/historical/team-account",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "linkAliases": {
+    "../business/BUSINESS_FLOWS.md": "/architecture/business-flows",
+    "../../business/BUSINESS_FLOWS.md": "/architecture/business-flows",
+    "./business/BUSINESS_FLOWS.md": "/architecture/business-flows",
+    "../README.md": "/audit/quality/",
+    "./architecture/adr/": "/adr/",
+    "./openapi/aim-openapi.yaml": "/api/aim-openapi.yaml",
+    "./API_OVERVIEW.md": "/api/overview",
+    "../database/CLIENT_SQLITE_SCHEMA.md": "../database/client-sqlite"
+  }
+}

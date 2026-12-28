@@ -1,0 +1,59 @@
+/* AIM 内部技术文档中心：只做轻量调整，不覆盖 VitePress 默认视觉 */
+:root {
+  --vp-c-brand-1: #027aff;
+  --vp-c-brand-2: #0068d9;
+  --vp-c-brand-3: #0056b3;
+  --vp-c-brand-soft: rgba(2, 122, 255, 0.14);
+}
+
+/* 文档表格较多：让宽表格可横向滚动，避免撑破正文 */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* 表格里的状态列更紧凑一些 */
+.vp-doc table td,
+.vp-doc table th {
+  padding: 6px 12px;
+}
+
+/* 首页快速入口用网格排布 */
+.aim-entry-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: 16px;
+}
+
+.aim-entry-grid a {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.aim-entry-grid a:hover {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+}
+
+.aim-entry-grid strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.aim-entry-grid span {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+/* Mermaid 图在窄屏下的最小高度，避免图被压扁 */
+.mermaid {
+  overflow-x: auto;
+}
