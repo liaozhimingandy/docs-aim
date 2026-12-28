@@ -9,3 +9,5 @@ Thumbs.db
 npm-debug.log*
 .tmp/
 sources/.cache/
+.screenshots/
+.tmp-edge/
