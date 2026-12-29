@@ -1,0 +1,201 @@
+{
+  "serverCommit": "386986a1853bda210ca7b2df870a3a9503b71662",
+  "totalRoutes": 257,
+  "uniqueRoutes": 257,
+  "duplicateRoutes": [],
+  "modules": [
+    {
+      "id": "auth",
+      "count": 19
+    },
+    {
+      "id": "qr",
+      "count": 8
+    },
+    {
+      "id": "user",
+      "count": 25
+    },
+    {
+      "id": "friend",
+      "count": 22
+    },
+    {
+      "id": "group",
+      "count": 32
+    },
+    {
+      "id": "conversation",
+      "count": 11
+    },
+    {
+      "id": "message",
+      "count": 18
+    },
+    {
+      "id": "message-reaction",
+      "count": 3
+    },
+    {
+      "id": "ephemeral-message",
+      "count": 6
+    },
+    {
+      "id": "file",
+      "count": 10
+    },
+    {
+      "id": "rtc",
+      "count": 21
+    },
+    {
+      "id": "official-account",
+      "count": 43
+    },
+    {
+      "id": "sticker",
+      "count": 15
+    },
+    {
+      "id": "other",
+      "count": 24
+    }
+  ],
+  "dtoSources": {
+    "a2r/proto": 124,
+    "custom": 133
+  },
+  "customReqFields": 94,
+  "customRespStruct": 41,
+  "customRespGinH": 67,
+  "customRespRaw": 6,
+  "customRespUnknown": [
+    {
+      "key": "POST /user/get_users_online_status",
+      "expr": "respResult",
+      "reqType": "GetUsersOnlineStatusReq"
+    },
+    {
+      "key": "POST /user/get_users_online_token_detail",
+      "expr": "respResult",
+      "reqType": "GetUsersOnlineStatusReq"
+    },
+    {
+      "key": "GET /auth/settings",
+      "expr": "doc",
+      "reqType": ""
+    },
+    {
+      "key": "POST /auth/settings",
+      "expr": "doc",
+      "reqType": "settingsPayload"
+    },
+    {
+      "key": "POST /official/account/resolve",
+      "expr": "acc.summary()",
+      "reqType": "GetAccountReq"
+    },
+    {
+      "key": "POST /official/account/verify/info",
+      "expr": "info",
+      "reqType": "GetAccountReq"
+    },
+    {
+      "key": "POST /official/post/detail",
+      "expr": "post",
+      "reqType": "GetPostReq"
+    },
+    {
+      "key": "POST /msg/reaction/add",
+      "expr": "",
+      "reqType": "reactionRequest"
+    },
+    {
+      "key": "POST /msg/reaction/remove",
+      "expr": "",
+      "reqType": "reactionRequest"
+    },
+    {
+      "key": "POST /rtc/reject_call",
+      "expr": "",
+      "reqType": ""
+    },
+    {
+      "key": "POST /rtc/cancel_call",
+      "expr": "",
+      "reqType": ""
+    },
+    {
+      "key": "POST /rtc/end_call",
+      "expr": "",
+      "reqType": ""
+    },
+    {
+      "key": "POST /rtc/get_token",
+      "expr": "token",
+      "reqType": "callActionReq"
+    },
+    {
+      "key": "POST /admin/users/:user_id/disable",
+      "expr": "res",
+      "reqType": "adminDisableReq"
+    },
+    {
+      "key": "POST /admin/users/:user_id/enable",
+      "expr": "res",
+      "reqType": "adminActionReq"
+    },
+    {
+      "key": "GET /admin/users/:user_id/status",
+      "expr": "res",
+      "reqType": ""
+    },
+    {
+      "key": "POST /admin/users/:user_id/force-logout",
+      "expr": "res",
+      "reqType": "adminActionReq"
+    },
+    {
+      "key": "POST /jssdk/get_conversations",
+      "expr": "",
+      "reqType": ""
+    },
+    {
+      "key": "POST /jssdk/get_active_conversations",
+      "expr": "",
+      "reqType": ""
+    }
+  ],
+  "customReqUnknown": [
+    "GET /user/user_name",
+    "POST /user/set_user_name",
+    "GET /auth/devices",
+    "POST /auth/devices/revoke-others",
+    "POST /auth/logout",
+    "POST /auth/logout-all",
+    "GET /auth/settings",
+    "POST /qr/friend/create",
+    "POST /qr/friend/refresh",
+    "POST /qr/resolve",
+    "POST /qr/friend/accept",
+    "POST /qr/group/accept",
+    "GET /healthz",
+    "GET /readyz",
+    "POST /sticker/user/packs",
+    "POST /sticker/favorites",
+    "POST /sticker/recent",
+    "POST /official/admin/verify/list",
+    "POST /official/admin/reports",
+    "GET /third/prometheus",
+    "POST /msg/send_business_notification",
+    "POST /rtc/reject_call",
+    "POST /rtc/cancel_call",
+    "POST /rtc/end_call",
+    "POST /rtc/get_incoming_calls",
+    "POST /rtc/group/get_incoming_calls",
+    "POST /rtc/webhook/livekit",
+    "POST /jssdk/get_conversations",
+    "POST /jssdk/get_active_conversations"
+  ],
+  "unresolvedHandlers": []
+}

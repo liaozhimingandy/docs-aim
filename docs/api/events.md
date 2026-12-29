@@ -11,6 +11,8 @@ lastVerified: 2026-12-29
 
 # 事件目录（Event Catalog）
 
+> 完整 **100** 个 SDK 统一事件（含触发条件、Payload、监听器、处理建议与测试证据）已生成到 **[WebSocket 与 SDK 事件大全](./websocket/events.md)**；本页保留业务事件族摘要、服务端线缆事件说明与重点 `rtc.group.token.expiring` 核对。
+
 > 事件名与 SDK 本地事件类型以 `aim-core-sdk` 当前代码为准；`rtc.group.token.expiring` 为统一协议/桥接后的线缆事件名，SDK 本地常量为 `group.token.expiring`。本轮为静态核对，未做端到端抓包，字段序列化与真机集成验证标为 **NOT_VERIFIED**。
 
 ## 0. 阅读说明

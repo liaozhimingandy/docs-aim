@@ -15,18 +15,18 @@ lastVerified: 2026-12-29
 
 | 分类 | 数量 | 口径 |
 | --- | --- | --- |
-| 正式文档 | 95 | 非 reference、非 audit、非入口页的技术文档 |
-| 入口文件 | 15 | 首页、各章 `index.md` 与 `README.md` |
+| 正式文档 | 121 | 非 reference、非 audit、非入口页的技术文档 |
+| 入口文件 | 16 | 首页、各章 `index.md` 与 `README.md` |
 | 自动同步 reference | 151 | `docs/**/reference/**` 源仓库原文与自动清单 |
 | 历史审计归档 | 83 | `docs/audit/**` 历史审计与治理记录（不代表当前实现） |
-| 合计 | 344 | 全部 Markdown 文件 |
+| 合计 | 371 | 全部 Markdown 文件 |
 
 ## 正式文档状态分布
 
 | 状态 | 篇数 |
 | --- | --- |
-| IMPLEMENTED | 70 |
-| PARTIAL | 25 |
+| IMPLEMENTED | 97 |
+| PARTIAL | 24 |
 
 ## 技术决策（ADR）
 
@@ -48,9 +48,24 @@ lastVerified: 2026-12-29
 | [错误码总表](/api/errors) | IMPLEMENTED |
 | [事件目录（Event Catalog）](/api/events) | PARTIAL |
 | [API 总览与通用约定](/api/overview) | IMPLEMENTED |
+| [认证与登录 API](/api/rest/auth) | IMPLEMENTED |
+| [会话 API](/api/rest/conversation) | IMPLEMENTED |
 | [REST API 参考（核心模块）](/api/rest/core) | IMPLEMENTED |
+| [阅后即焚 API](/api/rest/ephemeral-message) | IMPLEMENTED |
+| [文件与对象存储 API](/api/rest/file) | IMPLEMENTED |
+| [好友与黑名单 API](/api/rest/friend) | IMPLEMENTED |
+| [群组 API](/api/rest/group) | IMPLEMENTED |
+| [消息 Reaction API](/api/rest/message-reaction) | IMPLEMENTED |
+| [消息 API](/api/rest/message) | IMPLEMENTED |
+| [官方账号 API](/api/rest/official-account) | IMPLEMENTED |
 | [REST API 参考（官方账号 / RTC / Sticker / Reaction / 阅后即焚）](/api/rest/official-rtc-sticker) | IMPLEMENTED |
-| [REST 路由全表](/api/rest/route-table) | IMPLEMENTED |
+| [其他 API](/api/rest/other) | IMPLEMENTED |
+| [邀请与二维码 API](/api/rest/qr) | IMPLEMENTED |
+| [REST 路由总表](/api/rest/route-table) | IMPLEMENTED |
+| [RTC API](/api/rest/rtc) | IMPLEMENTED |
+| [表情与贴纸 API](/api/rest/sticker) | IMPLEMENTED |
+| [用户 API](/api/rest/user) | IMPLEMENTED |
+| [WebSocket 与 SDK 事件大全](/api/websocket/events) | IMPLEMENTED |
 | [WebSocket 协议详解](/api/websocket/protocol) | IMPLEMENTED |
 
 ## 系统架构
@@ -114,6 +129,20 @@ lastVerified: 2026-12-29
 | [Git 工作流](/development/git-workflow) | IMPLEMENTED |
 | [测试](/development/testing) | IMPLEMENTED |
 
+## examples
+
+| 文档 | 状态 |
+| --- | --- |
+| [Demo：文件与媒体](/examples/file-media) | IMPLEMENTED |
+| [Demo：好友聊天](/examples/friend-chat) | IMPLEMENTED |
+| [Demo：群聊](/examples/group-chat) | IMPLEMENTED |
+| [Demo：登录与初始化](/examples/login) | IMPLEMENTED |
+| [Demo：消息增强](/examples/message-enhancements) | IMPLEMENTED |
+| [Demo：多端同步与重连](/examples/multi-device-sync) | IMPLEMENTED |
+| [Demo：官方账号](/examples/official-account) | IMPLEMENTED |
+| [Demo：RTC 通话](/examples/rtc-call) | IMPLEMENTED |
+| [Demo：表情与贴纸](/examples/sticker) | IMPLEMENTED |
+
 ## 第三方集成
 
 | 文档 | 状态 |
@@ -159,7 +188,7 @@ lastVerified: 2026-12-29
 
 | 文档 | 状态 |
 | --- | --- |
-| [SDK Core API 参考（契约与边界）](/sdk/api-reference) | PARTIAL |
+| [SDK Core 公开 API 参考（165 方法逐条）](/sdk/api-reference) | IMPLEMENTED |
 | [SDK Core 架构](/sdk/architecture) | IMPLEMENTED |
 | [SDK Core 构建与发布](/sdk/build) | PARTIAL |
 | [错误处理与并发](/sdk/error-handling) | IMPLEMENTED |
@@ -170,7 +199,9 @@ lastVerified: 2026-12-29
 | [SDK 本地存储](/sdk/local-storage) | IMPLEMENTED |
 | [消息与会话](/sdk/message) | IMPLEMENTED |
 | [SDK Core 概览](/sdk/overview) | IMPLEMENTED |
+| [SDK 平台 API 与跨平台对照](/sdk/platforms) | IMPLEMENTED |
 | [RTC 与官方账号](/sdk/rtc-official-account) | PARTIAL |
+| [SDK 统一协议方法表](/sdk/unified-api) | IMPLEMENTED |
 
 ## 服务端
 
@@ -194,13 +225,14 @@ lastVerified: 2026-12-29
 | --- | --- |
 | 技术决策（ADR）索引 | `adr/index.md` |
 | OpenAPI 规范 | `api/openapi/index.md` |
-| REST 接口 | `api/rest/index.md` |
+| REST API 总览 | `api/rest/index.md` |
 | WebSocket 协议（速查） | `api/websocket/index.md` |
 | Android 客户端集成 | `clients/android/index.md` |
 | 客户端总览 | `clients/index.md` |
 | iOS 客户端集成 | `clients/ios/index.md` |
 | Web 客户端集成 | `clients/web/index.md` |
 | 开发环境 | `development/index.md` |
+| 完整业务 Demo | `examples/index.md` |
 | 常见问题 | `faq/index.md` |
 | AIM 技术文档中心 | `index.md` |
 | 第三方系统集成 | `integration/index.md` |

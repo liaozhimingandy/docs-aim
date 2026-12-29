@@ -63,6 +63,77 @@ stateDiagram-v2
 | 会话变更 | 以 `conversationUpdate` 下发 |
 | 事件顺序 | 同一会话内 seq 单调；跨会话无全局序 |
 
+### 4.1 上行请求帧与下行响应帧
+
+依据 `aim-server/internal/msggateway/message_handler.go`：
+
+```json
+// Req（客户端 → 服务端）
+{
+  "reqIdentifier": 1001,
+  "token": "",
+  "sendID": "u_xxx",
+  "operationID": "op-1",
+  "msgIncr": "1",
+  "data": ""
+}
+```
+
+```json
+// Resp（服务端 → 客户端）
+{
+  "reqIdentifier": 1001,
+  "msgIncr": "1",
+  "operationID": "op-1",
+  "errCode": 0,
+  "errMsg": "",
+  "data": ""
+}
+```
+
+| reqIdentifier | 含义 | 方向 |
+| --- | --- | --- |
+| 1001 | 获取最新 Seq（WSGetNewestSeq） | C→S |
+| 1002 | 按 Seq 列表拉消息（WSPullMsgBySeqList） | C→S |
+| 1003 | WS 发送消息（WSSendMsg） | C→S |
+| 1004 | 发送信令消息（WSSendSignalMsg） | C→S |
+| 1005 | 拉取消息（WSPullMsg） | C→S |
+| 1006 | 获取会话最大已读 Seq（WSGetConvMaxReadSeq） | C→S |
+| 1007 | 拉取会话最后一条消息（WsPullConvLastMessage） | C→S |
+| 2001 | 推送消息（WSPushMsg） | S→C |
+| 2002 | 踢下线（WSKickOnlineMsg） | S→C |
+| 2003 | 登出通知（WsLogoutMsg） | S→C |
+| 2004 | 设置后台状态（WsSetBackgroundStatus） | C→S |
+| 2005 | 订阅用户在线状态（WsSubUserOnlineStatus） | C→S |
+| 3001 | 数据错误（WSDataError） | S→C |
+
+- 服务端与 SDK 双方 `maxMessageSize` 均为 **1 MiB（1024×1024）**，超限会触发关闭（历史 50 KiB 不一致问题已修复）。
+- 单条消息发送的最终结果以 REST `/msg/send_msg` 的响应（以及 SDK 发送回调/`im.message.send_success` 等状态事件）为准；WS 请求帧通过 `operationID`/`msgIncr` 与 `Resp` 关联，不能把业务响应和推送帧混为一谈。
+- 下行业务消息不逐条要求客户端回 ACK；客户端按 `conversationID + seq` 落库并去重，断线/漏收通过 REST 补拉兜底。
+
+### 4.2 心跳与保活
+
+| 机制 | 规则 |
+| --- | --- |
+| WebSocket 控制帧 | 服务端按 `pingPeriod = pongWait * 9 / 10`（约 27s）发送 Ping；`pongWait = 30s` 内未收到 Pong 视为断线 |
+| SDK 客户端 | `internal/interaction/long_conn_mgr.go` 中 `pingPeriod = pongWait * 8 / 10`（约 24s）发送 Ping，并处理服务端 Ping→Pong |
+| 文本 ping/pong（可选） | 服务端 `TextMessage{type:"ping"}` 自动回 `{"type":"pong"}`（`client_conn.go` / `message_handler.go`） |
+| 超时/断线处理 | 客户端停止等待并进入重连状态机；不要只靠文本消息心跳判断存活 |
+
+### 4.3 握手参数与 Token 承载
+
+- Go/移动端 SDK 连接 URL 通过 query 携带（`long_conn_mgr.go`）：`?sendID=<userID>&token=<token>&platformID=<id>&operationID=<op>&isBackground=<bool>&sdkType=go`。
+- 浏览器无法设置自定义请求头时，使用子协议承载 Token：`Sec-WebSocket-Protocol: aim.v1, aim.token.<JWT>`；服务端只回显 `aim.v1`，不回显 `aim.token.*`（`handshake_subprotocol_test.go` 覆盖）。其余握手参数仍通过 query 传递。
+- 日志中 token 必须脱敏（SDK 对 query `token` 做 `***` 替换）。
+
+### 4.4 重连、断线恢复与多端去重
+
+1. 连接断开/网络切换：按指数退避重连；被服务端踢下线（`WSKickOnlineMsg` / `im.conn.kicked_offline` / `TokenKickedError`）时停止自动重连并提示异地登录。
+2. Token 过期：先调用 `POST /auth/token/refresh` 刷新，再用新 Token 建连；旧连接不会自动续期。
+3. 建连成功：先通过 `POST /msg/newest_seq` 获取各会话最新 Seq，再对本地 `maxSeq < 服务端 maxSeq` 的会话调用 `POST /msg/pull_msg_by_seq` 补拉。
+4. 消息合并：按 `clientMsgID`/`serverMsgID` 去重、按会话内 `seq` 升序写入本地库，再通知 UI；重复事件必须幂等。
+5. 多设备：同类端（`platformID` 类别）只允许一个在线实例，新连接会踢旧连接；同 token 重连不踢。
+
 ## 5. 事件族与 RTC Token 事件
 
 | 族 | 前缀 | 说明 |

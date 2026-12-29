@@ -1,6 +1,6 @@
 ---
-title: "REST 接口"
-description: "AIM 服务端 REST 的分组结构、统一响应、认证、分页与路由全表入口"
+title: "REST API 总览"
+description: "AIM Server 真实注册 REST 路由的模块化接口手册入口"
 status: IMPLEMENTED
 source:
   repository: aim-server
@@ -9,70 +9,50 @@ source:
 lastVerified: 2026-12-29
 ---
 
-# REST 接口
+# REST API 总览
 
-## 1. 分组结构
+> 本页与各模块接口手册由 `scripts/generate-api-reference.mjs` 依据 aim-server 真实路由与 Handler/DTO 生成（`generated: true`）。当前共 **257** 条真实注册路由，无重复注册。
+> 源码基线：`386986a1853bda210ca7b2df870a3a9503b71662`；生成日期：2026-12-29。
 
-服务端路由**没有 `/api` 前缀**，客户端 base_url 指向域名根（`https://api.aim.alsoapp.com`）。共 **16 个一级业务前缀 + 2 个探针端点 = 18 个路由分组**，路由全表共 **257** 条：
+## 统一约定
 
-| 分组 | 条数 | 口径/用途 |
+- 正式入口：`https://api.aim.alsoapp.com`（文件访问 `file.aim.alsoapp.com`，WebSocket `ws.aim.alsoapp.com`，RTC `rtc.aim.alsoapp.com`）。
+- 响应包装：`ApiResponse { errCode, errMsg, errDlt, data? }`；`errCode=0` 表示成功。
+- 鉴权：多数 POST 使用旧 `token` 请求头（`GinParseToken`）；Logto 认证组（`/auth/devices*`、`/auth/logout`、`/auth/qr/scan|confirm` 等）使用 `Authorization: Bearer <AIM Access Token>`（`authn.requireAIM`）。以每条接口的“鉴权要求”为准。
+- seq 字段：响应中 seq 类字段默认字符串化（`apiresp.StringifySeqs`），请求绑定侧会做 `NumericizeSeqs`；可用 `AIM_SEQ_JSON_STRING=0` 关闭。
+- 机器可读 OpenAPI：'docs/public/api/aim-openapi.yaml'（当前覆盖见 [OpenAPI 章节](../openapi/index.md)）。
+
+## 业务模块接口手册
+
+| 模块 | 路由数 | 说明 |
 | --- | --- | --- |
-| `/user` | 25 | 用户资料、`user_name` 设置/搜索、在线状态、通知账号 |
-| `/friend` | 22 | 好友申请与列表、黑名单 |
-| `/group` | 32 | 群资料、成员、角色、禁言、申请 |
-| `/auth` | 19 | Logto 交换、Token 刷新、扫码登录、设备管理、登出、设置 |
-| `/qr` | 8 | 二维码邀请相关（个人/群二维码业务） |
-| `/sticker` | 15 | 表情包目录、用户表情状态、收藏/最近、素材地址与文件读取 |
-| `/official` | 43 | 官方账号主体、运营、内容、广播、关注、审核 |
-| `/msg` | **27** | **按一级前缀统计**：纯 `/msg` 18 + `/msg/reaction` 3 + `/msg/ephemeral` 6 |
-| `/msg/reaction` | 3 | 消息表情回应（属于 `/msg` 的 27 之内） |
-| `/msg/ephemeral` | 6 | 阅后即焚/一次性查看（属于 `/msg` 的 27 之内） |
-| `/conversation` | 11 | 会话列表、置顶、免打扰、已读位点、增量同步 |
-| `/privacy` | 4 | 陌生人消息隐私策略与请求处理 |
-| `/rtc` | 21 | 单聊/群聊通话、Token、Webhook、状态查询 |
-| `/third` | 6 | 推送 Token、角标、Prometheus、日志上报（`/third/logs/*` 3） |
-| `/object` | 10 | 对象存储签名、分片/表单上传、头像上传、`GET /object/*name` |
-| `/admin` | 6 | 管理端：禁用/恢复用户、强制下线、会话与封禁记录 |
-| `/statistics` | 4 | 管理层统计（已要求管理员） |
-| `/jssdk` | 2 | Web 嵌入场景会话查询 |
-| `/healthz`、`/readyz` | 2 | 探针，不校验 token |
+| [认证与登录](./auth.md) | 19 | Logto 登录换取 AIM Token、Token 刷新、旧 token 兼容接口、设备会话与退出登录。 |
+| [邀请与二维码](./qr.md) | 8 | 扫码登录二维码、个人/群二维码、邀请码创建/撤销/解析与加入。 |
+| [用户](./user.md) | 25 | 用户资料、用户名、在线状态、通知账号与用户命令。 |
+| [好友与黑名单](./friend.md) | 22 | 好友搜索/申请/同意/拒绝/删除/备注/增量同步，以及黑名单管理。 |
+| [群组](./group.md) | 32 | 群创建/解散/加入/退出、成员管理、禁言、转让群主与增量同步。 |
+| [会话](./conversation.md) | 11 | 会话列表、置顶、免打扰、已读、离线推送与增量同步。 |
+| [消息](./message.md) | 18 | 消息发送、撤回、已读、历史/补拉、seq 与批量发送。 |
+| [消息 Reaction](./message-reaction.md) | 3 | 消息表情回应添加、删除与查询。 |
+| [阅后即焚](./ephemeral-message.md) | 6 | 阅后即焚策略配置、发送/状态查询、一次性查看与生命周期事件。 |
+| [文件与对象存储](./file.md) | 10 | 上传会话/授权、对象访问重定向、头像上传与文件下载。 |
+| [RTC](./rtc.md) | 21 | 单聊/群聊通话信令、LiveKit Token、群通话状态与 Webhook。 |
+| [官方账号](./official-account.md) | 43 | 官方账号资料、关注、消息、内容、审核与管理接口。 |
+| [表情与贴纸](./sticker.md) | 15 | 贴纸包、贴纸、安装/收藏/管理、文件访问与搜索。 |
+| [其他](./other.md) | 24 | 隐私设置、第三方/JSSDK、日志、管理后台、统计与健康检查。 |
+| **合计** | **257** | 全量真实注册路由 |
 
-> 不要再把 `/msg` 写成 18 与外层子模块相加后又把总数写成 18；正确口径见上表：**去重后的唯一一级前缀统计为 16 业务 + 2 探针，二级子路由并入 `/msg` 的 27**。与 `router.go` 的一致性由 `node scripts/validate-consistency.mjs` 校验，逐条清单见 [REST 路由全表](./route-table)。
+## 阅读与使用
 
-## 2. 鉴权
+- 全局路由总表（可搜索）：[route-table.md](./route-table.md)
+- 认证与错误码：[authentication.md](../authentication.md) · [errors.md](../errors.md)
+- WebSocket 协议与事件：[WebSocket 协议](../websocket/index.md) · [事件大全](../websocket/events.md) · [事件目录](../events.md)
+- SDK API 参考：[SDK API 参考](../../sdk/api-reference.md)
+- 完整业务 Demo：[完整业务 Demo](../../examples/index.md)
 
-- 请求头：`token: <AIM Access Token>`（不是 `Authorization: Bearer`）。
-- 无需 token 的接口：`/healthz`、`/readyz`、`/auth/logto/exchange`、`/auth/token/refresh`、`/auth/qr/create|poll|cancel`、`/auth/get_user_token`、`/auth/get_admin_token`、`/rtc/webhook/*`（LiveKit 自身 JWT 验签）。
-- 管理员接口另有 `ginAdminAuth` + `requireAdmin(IMAdminUserID)` 双重校验。
+## 生成与校验
 
-详见 [认证与鉴权](/api/authentication)。
-
-## 3. 统一响应
-
-真实结构体（`third_party/aim-tools/apiresp/resp.go`）：
-
-```json
-{ "errCode": 0, "errMsg": "", "errDlt": "", "data": {} }
+```bash
+node scripts/generate-api-reference.mjs   # 重新生成模块接口手册
+node scripts/validate-api-coverage.mjs    # REST/SDK/WebSocket/Demo 覆盖率与一致性校验
 ```
-
-- `errCode = 0` 表示成功；非 0 时 `errMsg` 为稳定错误名，`errDlt` 为错误细节；`data` 可省略。
-- 错误码见 [错误码](/api/errors)。
-- 大整数（`seq`、`conversation_seq` 等）**一律字符串**返回，避免 JS 精度丢失。
-
-## 4. 通用约定
-
-| 约定 | 说明 |
-| --- | --- |
-| 分页 | 请求常见 `pageNumber`/`showNumber`；返回含 `total` |
-| 幂等 | 消息类接口带 `clientMsgID`；重复提交返回首次结果 |
-| 增量 | 会话/好友/群用 `version` 等增量游标，不用分页 |
-| 时间 | 毫秒时间戳（number），与时区无关 |
-| 压缩 | 服务端启用 gzip，客户端按需带 `Accept-Encoding` |
-| CORS | 由 `mw.CorsHandler()` 统一处理 |
-
-## 5. 相关文档
-
-- 核心模块：[REST 核心接口](./core)
-- 官方账号 / RTC / 表情 / Reaction / 阅后即焚：[专项接口](./official-rtc-sticker)
-- 原始自动同步资料：`server/reference/`（历史快照，不代表当前）
-- OpenAPI：[OpenAPI 规范](/api/openapi/)
