@@ -62,6 +62,7 @@ export default withMermaid(
         { text: '部署运维', link: '/deployment/overview' },
         { text: '开发规范', link: '/development/' },
         { text: '技术决策', link: '/adr/' },
+        { text: '质量报告', link: '/quality/im-reliability-overview' },
         { text: '历史审计', link: '/audit/' },
       ],
       sidebar: {
@@ -320,6 +321,22 @@ export default withMermaid(
               { text: 'ADR-0004 RustFS 对象存储', link: '/adr/decisions/ADR-0004-rustfs-object-storage' },
               { text: 'ADR-0005 Nginx 入口与端口', link: '/adr/decisions/ADR-0005-nginx-entry-and-ports' },
               { text: 'ADR-0006 官方账号与阅后即焚', link: '/adr/decisions/ADR-0006-official-account-and-ephemeral' },
+            ],
+          },
+        ],
+        '/quality/': [
+          {
+            text: 'IM 可靠性审计与质量报告',
+            items: [
+              { text: '可靠性审计总览', link: '/quality/im-reliability-overview' },
+              { text: '消息生命周期与模块状态', link: '/quality/im-message-lifecycle' },
+              { text: '代码质量与安全审计', link: '/quality/im-code-audit' },
+              { text: '多轮可靠性测试报告', link: '/quality/im-reliability-test-report' },
+              { text: '弱网与故障注入报告', link: '/quality/im-chaos-test-report' },
+              { text: '多设备同步测试报告', link: '/quality/im-multi-device-test-report' },
+              { text: '跨平台功能对照矩阵', link: '/quality/im-cross-platform-matrix' },
+              { text: '已知问题清单', link: '/quality/im-known-issues' },
+              { text: '回归测试指南', link: '/quality/im-regression-test-guide' },
             ],
           },
         ],
