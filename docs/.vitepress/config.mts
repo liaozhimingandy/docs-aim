@@ -154,6 +154,7 @@ export default withMermaid(
             text: '客户端',
             items: [
               { text: '客户端总览', link: '/clients/' },
+              { text: '跨平台功能矩阵', link: '/clients/compatibility-matrix' },
               {
                 text: 'Android',
                 collapsed: false,

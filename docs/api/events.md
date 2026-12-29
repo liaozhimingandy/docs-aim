@@ -1,24 +1,23 @@
 ---
 title: "事件目录（Event Catalog）"
-description: "「方向」：S→C 服务端下发、C→S 客户端上行（上行主要是 REST，WS 上行仅心跳）。 - 「持久化」：事件是否落库（决定断线后能否补拉）。 - 「字段」列只列经代码核对的关键字段；完整 DTO 以 third_party/aim-protocol 为准。"
-status: IMPLEMENTED
+description: "AIM WebSocket/SDK 事件族、触发条件、关键字段与核验程度，重点说明 RTC Token 过期事件"
+status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "api/EVENT_CATALOG.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: aim-core-sdk
+  path: "bindings/unified/protocol.go、rtc/、api 事件常量"
+  commit: 9ec1bc947a408ab4bcb35f92c3b75757c5763aa1
+lastVerified: 2026-12-29
 ---
 
+# 事件目录（Event Catalog）
 
-> 文档状态：IMPLEMENTED（事件名逐条取自代码常量）；字段级 schema 标注了核对程度
-> 适用范围：客户端事件处理、SDK 桥接、协议评审
-> 最后更新时间：2026-12-28
+> 事件名与 SDK 本地事件类型以 `aim-core-sdk` 当前代码为准；`rtc.group.token.expiring` 为统一协议/桥接后的线缆事件名，SDK 本地常量为 `group.token.expiring`。本轮为静态核对，未做端到端抓包，字段序列化与真机集成验证标为 **NOT_VERIFIED**。
 
 ## 0. 阅读说明
 
-- 「方向」：`S→C` 服务端下发、`C→S` 客户端上行（上行主要是 REST，WS 上行仅心跳）。
-- 「持久化」：事件是否落库（决定断线后能否补拉）。
-- 「字段」列只列经代码核对的关键字段；完整 DTO 以 `third_party/aim-protocol` 为准。
+- 「方向」：`S→C` 服务端下发、`C→S` 客户端上行（上行主要是 REST，WS 上行主要是心跳）。
+- 「持久化」：事件对应业务是否落库；断线后以 REST 增量补拉为准。
+- 字段列只列代码中可核对的关键字段；完整 DTO 以 `third_party/aim-protocol` 与 `rtc.GroupEvent` 为准。
 
 ## 1. 会话与消息
 
@@ -26,35 +25,35 @@ lastVerified: 2026-12-28
 | --- | --- | --- | --- | --- | --- |
 | `conversationUpdate` | S→C | 新消息、已读、置顶/免打扰变更、会话创建/解散 | 是（会话表 + 消息表） | 按 seq 去重 | `conversationID`、`hasReadSeq`、`maxSeq`、`latestMsg`、`isPinned`、`recvOpt` |
 
-> 消息正文随会话更新或独立下发，客户端一律以 `seq`（字符串）+ `clientMsgID` 去重，断线后 `/msg/pull_msg_by_seq` 补齐。
-> 具体消息事件名在 SDK 之上被抽象为消息监听器回调，不以字符串事件名对业务暴露（见 [../sdk/SDK_API_REFERENCE.md](../sdk/api-reference) §4）。
+消息正文随会话更新或独立下发，客户端以 `seq`（字符串）+ `clientMsgID` 去重，断线后调用 `/msg/pull_msg_by_seq` 补齐。
 
-## 2. 群通话信令 `rtc.group.*`（10）
+## 2. 群通话事件（统一协议名 `rtc.group.*`）
 
-| Event | 触发 | 持久化 | 客户端建议 |
-| --- | --- | --- | --- |
-| `rtc.group.incoming` | 收到群通话邀请（未入会） | 是（`rtc_group_calls`） | 弹来电界面 |
-| `rtc.group.invited` | 被邀请加入已有通话 | 是 | 展示邀请卡片 |
-| `rtc.group.accepted` | 有人接受 | 是 | 更新参与者 |
-| `rtc.group.rejected` | 有人拒绝 | 是 | 更新状态 |
-| `rtc.group.participant_joined` | 参与者入会 | 是（`rtc_group_call_members`） | 更新列表 + 提示音 |
-| `rtc.group.participant_left` | 参与者离会 | 是 | 更新列表 |
-| `rtc.group.participant_removed` | 被移除 | 是 | 被移除方关闭媒体 |
-| `rtc.group.full` | 达到上限（9） | 否 | 提示"通话已满" |
-| `rtc.group.ended` | 通话结束 | 是 | 关闭界面 + 群内留记录 |
-| `rtc.group.state_changed` | 状态机推进 | 是 | 以 `get_call_state` 校准 |
+统一协议枚举（`bindings/unified/protocol.go`）中的群通话相关事件：
 
-## 3. 通话业务事件 `group.call.*` / `group.media.*`
+- 业务事件（16）：`rtc.group.call.started`、`rtc.group.call.incoming`、`rtc.group.call.invited`、`rtc.group.call.accepted`、`rtc.group.call.rejected`、`rtc.group.call.joined`、`rtc.group.call.left`、`rtc.group.call.ended`、`rtc.group.call.participant_joined`、`rtc.group.call.participant_left`、`rtc.group.call.participant_removed`、`rtc.group.call.full`、`rtc.group.call.state_changed`、`rtc.group.call.participant_track_subscribed`、`rtc.group.call.peer_joined`、`rtc.group.call.peer_left`。
+- 媒体事件（5）：`rtc.group.media.connected`、`rtc.group.media.disconnected`、`rtc.group.media.reconnecting`、`rtc.group.media.reconnected`、`rtc.group.media.failed`。
+- Token 事件（1）：`rtc.group.token.expiring`。
 
-`group.call.started|incoming|invited|accepted|rejected|joined|left|ended|participant_joined|participant_left|participant_removed|full|state_changed|peer_joined|peer_left|participant_track_subscribed`
-`group.media.connected|disconnected|reconnecting|reconnected|failed`
-`group.token.expiring`
+> 代码中还存在 `rtc.group.incoming`、`rtc.group.invite`、`rtc.group.accept`、`rtc.group.reject`、`rtc.group.join`、`rtc.group.leave`、`rtc.group.start`、`rtc.group.end`、`rtc.group.remove`、`rtc.group.state`、`rtc.group.participants`、`rtc.group.active` 等协议枚举项；当前事件审计与文档以 `rtc.group.call.*` / `rtc.group.media.*` / `rtc.group.token.expiring` 为稳定桥接事件族。不得把单聊 `rtc.call.*` 事件名套用到群通话。
 
-要点：
+### 2.1 `rtc.group.token.expiring`（重点核对）
 
-- `group.media.*` 是**媒体层**状态（LiveKit 侧），`group.call.*` 是**业务层**状态（AIM 侧）；两者不可互相替代。
-- `group.token.expiring` 必须在到期前换新 token（`/rtc/get_token`），否则媒体中断。
-- `peer_joined`/`peer_left` 是同一房间内其他参与者的媒体可见性事件，用于订阅轨道。
+| 项 | 内容 |
+| --- | --- |
+| 线缆/统一事件名 | `rtc.group.token.expiring`（`bindings/unified/protocol.go` 事件白名单；`bindings/unified/event_audit_test.go` 覆盖） |
+| SDK 本地常量 | `rtc/group.go`：`EventGroupTokenExpiring EventType = "group.token.expiring"`；桥接时需映射为 `rtc.group.token.expiring` |
+| 触发条件 | `rtc/group_manager.go` 的 `watchTokenExpiry` 在当前媒体 Token 接近过期时发出；不改变业务/媒体状态 |
+| 载荷字段（代码结构体 `rtc.GroupEvent`） | `Type`、`EventID`、`CallID`、`GroupID`、`UserID`、`DeviceID`、`BusinessState`、`SelfState`、`ParticipantState`、`MediaState`、`LocalAudio`、`LocalVideo`、`Participants`、`MaxParticipants`、`Reason`（该事件为 `token_expiring`）、`TokenExpiresAt`（Unix 秒）、`At` |
+| 接收端处理 | 立即调用 `/rtc/get_token` 换新 LiveKit Token，并用新 Token 重连媒体；不要整通重呼、不要仅本地延长时间 |
+| 兼容性 | 事件名属于 `aim.v1` 事件族；新增字段只增不减；旧客户端忽略未知字段。缺少 `rtc.` 前缀的 `group.token.expiring` 只能作为 SDK 本地事件名，不能当作线缆事件名 |
+| 验证程度 | 单元测试：`rtc/phase5_events_test.go` 断言事件类型与 `TokenExpiresAt`；统一协议审计测试包含该事件名。端到端：**NOT_VERIFIED**（本轮未做真机/抓包验证） |
+
+> Payload 的 JSON 字段大小写/包装方式由 unified `EventEnvelope.Payload` 透传，当前未做序列化抓包核对，因此不在此处虚构完整 JSON 示例。
+
+## 3. 单聊 RTC 事件
+
+统一协议枚举包含 `rtc.call.started|incoming|accepted|connected|ended|failed|reconnected|reconnecting|participant_joined|participant_left|track_subscribed`、`rtc.media.connected|disconnected|failed|camera|microphone|speaker|devices|state`、`rtc.token.expiring`。其业务状态与媒体状态同样分轨。
 
 ## 4. 官方账号
 
@@ -65,41 +64,24 @@ lastVerified: 2026-12-28
 
 ## 5. 账户安全 `account.*`（16）
 
-| Event | 触发场景 |
-| --- | --- |
-| `account.registered` | 新用户注册（自动开通） |
-| `account.first_login` | 首次登录 |
-| `account.login_succeeded` | 普通登录成功 |
-| `account.new_device_login` | 新设备登录（含同端踢线） |
-| `account.device_revoked` | 设备被撤销 |
-| `account.disabled` | 账号被禁用 |
-| `account.restored` | 账号恢复 |
-| `account.suspicious_login` | 异常登录 |
-| `account.password_changed` | 密码修改（账户中心侧） |
-| `account.password_reset` | 密码重置 |
-| `account.mfa_enabled` / `account.mfa_disabled` | MFA 开关 |
-| `account.security_changed` | 安全设置变更 |
-| `account.status` / `account.security` / `account.devices` | 状态/安全/设备清单快照类通知 |
+`account.registered`、`account.first_login`、`account.login_succeeded`、`account.new_device_login`、`account.device_revoked`、`account.disabled`、`account.restored`、`account.suspicious_login`、`account.password_changed`、`account.password_reset`、`account.mfa_enabled`、`account.mfa_disabled`、`account.security_changed`、`account.status`、`account.security`、`account.devices`。
 
-这些事件由服务端以 `u_aim_team` 身份投递为正式会话消息，**不依赖**官方账号关注关系，用户取关不会丢失。
+这些事件由服务端以 `u_aim_team` 身份投递为正式会话消息，不依赖官方账号关注关系。
 
-## 6. 未在本目录收录的部分（诚实说明）
+## 6. 未在本目录收录的部分
 
 | 项 | 状态 | 原因 |
 | --- | --- | --- |
-| 好友申请/群申请事件的字符串名 | NOT_VERIFIED | 服务端以业务通知 + 增量接口承载，未在代码中形成稳定字符串事件名 |
-| Sticker/Reaction 的独立 WS 事件 | NOT_VERIFIED | 走消息链路（随消息/会话更新下发） |
+| 好友申请/群申请事件的字符串名 | NOT_VERIFIED | 以业务通知 + 增量接口承载，未形成稳定字符串事件名 |
+| Sticker/Reaction 的独立 WS 事件 | NOT_VERIFIED | 走消息/会话更新链路 |
 | 已读回执独立事件名 | NOT_VERIFIED | 通过 `conversationUpdate` 的 `hasReadSeq` 表达 |
-
-以上三项不得在文档或客户端里臆造事件名；需要稳定事件名时先由 SDK Core + Server 双签新增，再补本目录。
 
 ## 7. 事件演进规则
 
 1. 新增事件必须同时更新本目录与 SDK 事件常量。
-2. 事件名不得改义；废弃先标 `DEPRECATED`。
-3. 事件必须幂等（客户端可重复消费不产生副作用）。
-4. 事件字段只增不减；删除字段须走子协议大版本。
+2. 事件名不得复用改义；废弃先标 `DEPRECATED`。
+3. 事件必须幂等；字段只增不减，删除字段走子协议大版本。
 
 ## 8. 相关文档
 
-[WEBSOCKET_PROTOCOL.md](./websocket/protocol) · [../sdk/SDK_API_REFERENCE.md](../sdk/api-reference) · [../architecture/RTC_ARCHITECTURE.md](../architecture/rtc-architecture)
+[WebSocket 协议详解](./websocket/protocol) · [SDK API 参考](../sdk/api-reference) · [RTC 架构](../architecture/rtc-architecture)

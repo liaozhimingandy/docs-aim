@@ -5,13 +5,13 @@ status: IMPLEMENTED
 source:
   repository: aim-server
   path: "internal/api/router.go"
-  commit: ee8dafa
-lastVerified: 2026-12-28
+  commit: 386986a1853bda210ca7b2df870a3a9503b71662
+lastVerified: 2026-12-29
 ---
 
 # REST 路由全表
 
-本页由 `scripts/extract-routes.ps1` 从 `internal/api/router.go` 解析生成，**不要手工编辑**；路由变更后重新生成。
+本页由 `scripts/extract-routes.ps1` 从 `internal/api/router.go` 解析生成，**不要手工编辑**；路由变更后重新生成。2026-12-29 已重新对拍当前代码 Commit `386986a1853bda210ca7b2df870a3a9503b71662`，257 条一致。
 
 服务端路由**没有 `/api` 前缀**，客户端 base_url 直接指向域名根。除 `/healthz`、`/readyz`、`/auth/logto/exchange`、`/auth/token/refresh`、`/auth/qr/*`、`/auth/get_*_token`、`/rtc/webhook/*` 外，均需要请求头 `token: <AIM Access Token>`。
 

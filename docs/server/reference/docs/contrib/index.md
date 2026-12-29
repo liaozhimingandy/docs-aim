@@ -1,9 +1,11 @@
+> **历史同步快照**：本目录由 `scripts/sync-sources.mjs` 自动同步，可能滞后于源仓库当前代码；历史域名/术语仅作追溯，当前规范以同域人工文档为准。
+
 # server/reference/docs/contrib
 
 <!-- AUTO:LIST:START -->
 ## 同步文件清单（自动生成）
 
-共 33 个文件，按路径排序。本区由 `scripts/generate-doc-index.mjs` 维护。
+共 34 个文件，按路径排序。本区由 `scripts/generate-doc-index.mjs` 维护。
 
 | 文件 | 标题 |
 | --- | --- |
@@ -34,6 +36,7 @@
 | [server/reference/docs/contrib/offline-deployment.md](/server/reference/docs/contrib/offline-deployment) | AIM Offline Deployment Design |
 | [server/reference/docs/contrib/prometheus-grafana.md](/server/reference/docs/contrib/prometheus-grafana) | Deployment and Design of AIM's Management Backend and Monitoring |
 | [server/reference/docs/contrib/protoc-tools.md](/server/reference/docs/contrib/protoc-tools) | AIM Protoc Tool |
+| server/reference/docs/contrib/README.md | Contrib Documentation Index |
 | [server/reference/docs/contrib/release.md](/server/reference/docs/contrib/release) | AIM Release Automation Design Document |
 | [server/reference/docs/contrib/test.md](/server/reference/docs/contrib/test) | AIM RPC Service Test Control Script Documentation |
 | [server/reference/docs/contrib/util-go.md](/server/reference/docs/contrib/util-go) | utils go |

@@ -6,13 +6,13 @@ source:
   repository: aim-docs-legacy
   path: "PROJECT_OVERVIEW.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 
 > 文档状态：IMPLEMENTED（依据真实仓库、`go.mod`、`build.gradle.kts`、workflow、Compose 与配置）
 > 适用范围：所有角色；本文是"我在哪个仓库、用什么工具链、当前版本是什么"的权威答案
-> 最后更新时间：2026-12-28
+> 最后更新时间：2026-12-29
 
 ## 1. 项目定位
 
@@ -24,20 +24,20 @@ AIM 是一套**独立**的即时通讯产品（不再作为 OpenIM 上游项目�
 
 | 工程 | 职责 | 语言 / 技术栈 | 路径 | 当前分支 @ HEAD |
 | --- | --- | --- | --- | --- |
-| AIM Server | REST API、WebSocket 网关、消息/会话/群组/好友、官方账号、RTC 信令与 LiveKit Token 签发、对象存储签名 | Go 1.27（module `aim/aim-server`） | `D:\temp\im\workspace\aim-server` | `feat/ephemeral-messages` @ `ee8dafa` |
-| AIM SDK Core | 跨平台能力核心，输出 Android AAR 与 iOS XCFramework | Go 1.27（module `aim/aim-sdk-core`）+ gomobile 绑定 | `D:\temp\im\workspace\aim-core-sdk` | `feat/official-account` @ `975f9d7` |
-| AIM Android | 客户端 | Kotlin 2.2.10、Jetpack Compose、Material 3、compileSdk 36 / minSdk 24 / targetSdk 34、Java 17 | `D:\temp\im\chat` | `fix/audit-video-http-client` @ `8e2d2e6` |
-| AIM iOS | 客户端 | Swift + SwiftUI，XCFramework 集成 | `D:\temp\im\chat-ios` | `feat/v27-quality` @ `8065090` |
-| AIM Web | Web 客户端 | React + Vite(rolldown) + TanStack Query + oxlint + vitest | 云主机 `/home/user/aim-web`（本地 `D:\temp\im\aim-web` 为空壳，勿用） | `fix/audit-web-seq-and-session` @ `b50ffc4` |
+| AIM Server | REST API、WebSocket 网关、消息/会话/群组/好友、官方账号、RTC 信令与 LiveKit Token 签发、对象存储签名 | Go 1.27（module `aim/aim-server`） | `D:\temp\im\workspace\aim-server` | `main` @ `386986a`（dirty：7 个未跟踪 `.env.bak-*`） |
+| AIM SDK Core | 跨平台能力核心，输出 Android AAR 与 iOS XCFramework | Go 1.27（module `aim/aim-sdk-core`）+ gomobile 绑定 | `D:\temp\im\workspace\aim-core-sdk` | `feat/official-account` @ `9ec1bc9`（`version/version=v27.1.0-beta`，`AIM_VERSION=27.0.0-beta` 冲突） |
+| AIM Android | 客户端 | Kotlin 2.2.10、Jetpack Compose、Material 3、compileSdk 36 / minSdk 24 / targetSdk 34、Java 17 | `D:\temp\im\chat` | `fix/audit-video-http-client` @ `6827e24`（干净；AAR 来源 commit 未记录） |
+| AIM iOS | 客户端 | Swift + SwiftUI，XCFramework 集成 | `D:\temp\im\chat-ios` | `feat/v27-quality` @ `b1d6d68`（dirty=10，含未提交官方账号/位置修改） |
+| AIM Web | Web 客户端 | React + Vite(rolldown) + TanStack Query + oxlint + vitest | 云主机 `/home/user/aim-web`（本地 `D:\temp\im\aim-web` 为空壳，勿用） | `fix/audit-web-seq-and-session` @ `28853e3`（dirty；WASM build-info 为旧 commit） |
 | AIM 基础设施 | PostgreSQL / Redis / Kafka / RustFS / LiveKit / Nginx / Logto 接入 | Docker Compose + 自签 CA | 配置在 `workspace/aim-server/config/`、`docker-compose.yml`；Nginx 与证书在服务器侧 | 不适用 |
 
-> 版本基线：服务端 README 声明 `v0.1.0`（独立项目基线，非正式发布）；客户端与 SDK 处于 `v27.1.0-beta` 封版质量治理阶段。**不要自行编造版本号**，以仓库 Tag 与 `pkg/version` 为准。
+> 版本基线（2026-12-29）：Server 最近 Tag `v27.0.3-beta`（describe `v27.0.3-beta-28-g386986a`），但 `AIM_VERSION=27.0.0-beta` 尚未同步；SDK Core Tag/`version/version` 为 `v27.1.0-beta`（`AIM_VERSION=27.0.0-beta` 冲突）；Android `versionName=27.1.0-beta` (3)；iOS `MARKETING_VERSION=27.1`（project.yml）；Web `27.1.0-beta`。**不要自行编造版本号**，完整矩阵与产物哈希见 [版本矩阵](/release/)。
 
 ## 3. 关键模块地图（AIM Server）
 
 | 目录 | 职责 |
 | --- | --- |
-| `internal/api/` | HTTP 路由与 Handler（`router.go` 共 20 个路由分组、257 处方法注册） |
+| `internal/api/` | HTTP 路由与 Handler（`router.go` 共 257 条路由：16 个一级业务前缀 + 2 探针；`/msg` 下含 reaction 3、ephemeral 6） |
 | `internal/msggateway/` | WebSocket 网关（握手、鉴权、在线状态、多端踢线） |
 | `internal/msgtransfer/` | 消息落库与投递 |
 | `internal/rpc/{auth,user,friend,group,msg,conversation,third,qr,push}/` | 内部 RPC 服务 |

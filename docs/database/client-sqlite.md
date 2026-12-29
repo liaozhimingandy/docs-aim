@@ -1,11 +1,12 @@
 ---
 title: "客户端本地表结构（SDK Core · SQLite / IndexedDB）"
+description: "SDK Core 本地 SQLite 持久化表与同步/离线缓存约定"
 status: IMPLEMENTED
 source:
   repository: aim-docs-legacy
   path: "database/CLIENT_SQLITE_SCHEMA.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 

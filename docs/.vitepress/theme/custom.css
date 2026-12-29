@@ -53,7 +53,124 @@
   color: var(--vp-c-text-2);
 }
 
-/* Mermaid 图在窄屏下的最小高度，避免图被压扁 */
+/* Mermaid 图：容器留白与缩放工具条 */
 .mermaid {
   overflow-x: auto;
+}
+
+.mermaid.aim-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  overflow: visible;
+}
+
+.aim-diagram-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+
+.aim-diagram-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.aim-diagram-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.aim-diagram-btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
+
+.aim-diagram-btn-reset {
+  font-size: 12px;
+}
+
+.aim-diagram-zoom-label {
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-1);
+}
+
+.aim-diagram-hint {
+  margin-left: 2px;
+  color: var(--vp-c-text-3);
+}
+
+.aim-diagram-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.aim-diagram-stage:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.aim-diagram-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.aim-diagram-content {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.aim-diagram-stage.is-dragging .aim-diagram-content {
+  transition: none;
+}
+
+.aim-diagram-content > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .mermaid.aim-diagram {
+    padding: 8px;
+  }
+
+  .aim-diagram-hint {
+    display: none;
+  }
 }

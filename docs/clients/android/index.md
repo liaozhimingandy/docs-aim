@@ -1,128 +1,65 @@
 ---
-title: "Android 集成与开发指南"
-description: "职责：core:aim-sdk 是唯一 SDK 入口；core:storage 本地数据；core:rtc 封装 LiveKit；feature:browser 承载 WebView 场景（也是 TODO/FIXME 集中区，25 处）。"
-status: IMPLEMENTED
+title: "Android 客户端集成"
+description: "Android 工程基线、AAR 接入、Logto 登录、模块结构与构建验证状态"
+status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "clients/android/ANDROID_GUIDE.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: chat
+  path: "app/build.gradle.kts、build.gradle.kts、core/aim-sdk/libs/"
+  commit: 6827e24fee531ea2f6c24123ef88cf77fbe26992
+lastVerified: 2026-12-29
 ---
 
+# Android 客户端集成
 
-> 文档状态：IMPLEMENTED（模块、SDK 版本、构建命令来自 `settings.gradle.kts`、`build.gradle.kts`）
-> 适用范围：Android 开发、构建、发布
-> 最后更新时间：2026-12-28
+> 采集日期：2026-12-29。仓库 `chat`，分支 `fix/audit-video-http-client`，Commit `6827e24fee531ea2f6c24123ef88cf77fbe26992`，最近 Tag `v27.0.1-beta`，工作区干净（dirty=0）。本轮只做只读核对，未执行 Gradle/真机/AVD 验证。
 
-## 1. 工程基线
+## 1. 应用基线
 
 | 项 | 值 |
 | --- | --- |
-| 路径 | `D:\temp\im\chat`（仓库 `chat`，rootProject `aim-android`） |
-| 语言/UI | Kotlin 2.2.10、Jetpack Compose、Material 3 |
-| compileSdk / minSdk / targetSdk | 36 / 24 / 34 |
-| Java | source/target 17，`jvmTarget = JVM_17` |
-| 构建 | Gradle Wrapper（`gradlew.bat`），插件仓库 google/mavenCentral/jitpack |
-| SDK 集成 | **AAR**（`core:aim-sdk` 模块封装），不依赖 SDK Core 源码 |
+| 应用名 | `AIM` |
+| `versionName` | `27.1.0-beta`（root `aimVersionName`） |
+| `versionCode` | `3` |
+| `compileSdk` / `minSdk` / `targetSdk` | 36 / 24 / 34 |
+| JVM | 17（Kotlin `jvmTarget=JVM_17`） |
+| 架构 | Kotlin + Jetpack Compose，多 feature 模块 |
+| 模块数 | 约 22 个 Gradle 模块（本轮未逐个清单化） |
 
-> 注意：仓库**没有** `gradle/libs.versions.toml`（不用 version catalog），版本在各 `build.gradle.kts` 内声明。
+## 2. SDK 接入
 
-## 2. 模块结构
+- 依赖方式：本地 AAR `core/aim-sdk/libs/aim-sdk-release.aar`（26,376,544 bytes，SHA-256 `ade84bd23a41be7732643115fdaed4958314b23d5313c6276b7ac17ed84b00c2`）。
+- **不直接导入 SDK Core 源码**；禁止本地打包 SDK Core AAR 做集成，应使用 CI 远程产物。
+- 当前风险：AAR 来源 Commit 未记录；`aim-sdk-release.SHA256SUMS` 中仍是旧哈希，与实测不一致。
 
-```
-:app
-:core:common  :core:model  :core:design  :core:storage  :core:navigation
-:core:aim-sdk  :core:rtc  :core:notification
-:feature:auth  :feature:conversations  :feature:chat  :feature:browser
-（共 22 个 build.gradle.kts）
-```
+## 3. 登录与认证
 
-职责：`core:aim-sdk` 是唯一 SDK 入口；`core:storage` 本地数据；`core:rtc` 封装 LiveKit；`feature:browser` 承载 WebView 场景（也是 TODO/FIXME 集中区，25 处）。
+代码入口：`AimAuthApi.kt`（AAR 绑定层）。当前代码存在 Logto exchange、AIM token 刷新与登录态恢复路径；登录失败应回退 Logto 授权，不得在客户端拼装旧密码登录。是否与最新 SDK 产物一致、是否完成真机验证：**NOT_VERIFIED（本轮未构建/运行）**。
 
-## 3. 环境要求
+## 4. 安全域名
 
-| 项 | 要求 |
+| 用途 | 地址 |
 | --- | --- |
-| JDK | **17**（Hilt/KSP 需 class file 61；JDK 11 会失败） |
-| Android SDK | compileSdk 36 平台 + Build-Tools |
-| 内存 | Gradle 建议 ≥ 4 GB 堆 |
-| 网络 | 首次构建需访问 google/mavenCentral/jitpack |
+| API | `https://api.aim.alsoapp.com` |
+| WebSocket | `wss://ws.aim.alsoapp.com`（端口 10001 固定保留给 AIM，Nginx 443 终止 TLS） |
+| 文件 | `https://file.aim.alsoapp.com` |
+| RTC 信令 | `wss://rtc.aim.alsoapp.com`（媒体另走 UDP/TCP，见 RTC 文档） |
 
-### 3.1 JDK 17 配置（本机当前阻塞点）
+测试阶段域名解析到局域网地址属预期；自签 CA 需内置信任，不得关闭 TLS 校验。
 
-现状：`JAVA_HOME=D:\Program\jdk-11.0.0.1` 且该目录不存在，仅有 JDK 11.0.31 / 1.8 → **零编译证据**。
-
-```powershell
-# 安装/解压 JDK 17 后
-$env:JAVA_HOME="D:\Program\jdk-17"
-$env:PATH="$env:JAVA_HOME\bin;"+$env:PATH
-java -version   # 必须显示 17.x
-```
-
-## 4. 构建与测试
+## 5. 构建
 
 ```powershell
 cd D:\temp\im\chat
-.\gradlew.bat --version
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat testDebugUnitTest
-.\gradlew.bat :app:assembleRelease      # 需签名配置
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`、`apk/release/`、`bundle/release/`（AAB）。
+CI：`.github/workflows/android-build.yml`，push `main/develop`、tag `v*`、`workflow_dispatch`。本分支 `fix/audit-video-http-client` 不在触发列表，需人工 `workflow_dispatch` 或合并后再构建。
 
-清理：`.\gradlew.bat clean`，必要时删 `.gradle` 与 `build` 目录。
+## 6. 能力状态与文档
 
-## 5. SDK 接入
+功能状态按“代码入口 / 流程 / 单测 / 集成 / 真机 / 生产”分层见 [设计系统与交互](./design-system) 与 [跨平台功能矩阵](/clients/compatibility-matrix)。历史自动同步资料在 `clients/android/reference/`，仅供追溯，不代表当前代码。
 
-1. 从 SDK CI release 下载 AAR（见 [../../sdk/SDK_BUILD_ARTIFACTS.md](../../sdk/build)）。
-2. 放入 `core/aim-sdk/libs/`（或项目约定目录），在 `core/aim-sdk/build.gradle.kts` 中 `implementation(files(...))`。
-3. 换 AAR 后必须 Clean + Rebuild，并在真机/AVD 验证登录、收发、RTC、官方账号。
-4. 禁止直接 `include` SDK Core 的 Go/binding 源码。
+## 7. 相关文档
 
-## 6. 权限（实际使用面）
-
-| 权限 | 用途 |
-| --- | --- |
-| INTERNET / ACCESS_NETWORK_STATE | 网络与在线态 |
-| CAMERA / RECORD_AUDIO | 拍照、录像、音视频通话 |
-| READ_MEDIA_IMAGES / READ_MEDIA_VIDEO | 选图选视频、保存媒体 |
-| POST_NOTIFICATIONS | 消息通知（Android 13+） |
-| VIBRATE | 来电/消息提醒 |
-
-> 权限声明必须与功能实际使用一致；新增权限需同步本表。
-
-## 7. 关键实现约束
-
-| 约束 | 说明 |
-| --- | --- |
-| 网络访问 | 全仓 `aim-sdk` 之外无 `OkHttpClient(` / `HttpURLConnection(` 命中，网络必须经 SDK |
-| 假数据 | 全仓无 `class Fake` / `object Fake` / `FakeRepository`，禁止以 Mock 充当实现 |
-| 视觉基准 | Android 是 UI 基准（浅灰 #E9EBEE、白 #FFFFFF、品牌蓝 #027AFF）；iOS/Web 逐点移植 |
-| 气泡 | 本人蓝底白字靠右，对方白底深色字靠左，头像在气泡外；尖角样式按 iMessage 规则 |
-| 未读角标 | 头像右上角；静音会话只显示红点 |
-| 媒体缓存 | 首次查看落本地磁盘缓存，长按可保存到系统相册 |
-| 表情 | 气泡无背景色，保持动图，离线可用 |
-
-## 8. CI
-
-`.github/workflows/android-build.yml`：`push main/develop` + tag `v*` + `workflow_dispatch`；并发组按 ref 取消旧任务；同一 push 触发的多 ref 事件按 **v* > main > develop** 优先级只跑一个。
-
-## 9. 发布
-
-- 签名：使用本地/CI 密钥库，口令走 Secrets，不入库。
-- 产物：APK（内测）+ AAB（商店）。
-- 版本号：`versionCode` 递增，`versionName` 与发布标签一致。
-
-## 10. 常见问题
-
-| 现象 | 原因 | 处理 |
-| --- | --- | --- |
-| `Unsupported class file major version 61` | 用 JDK 11 构建 | 切 JDK 17 |
-| `JAVA_HOME` 指向不存在目录 | 环境变量残留 | 重设并重开终端 |
-| SDK 符号找不到 | AAR 未更新 | 换 AAR + Rebuild |
-| 构建 OOM | 堆不足 | 提高 `org.gradle.jvmargs` |
-
-## 11. 相关文档
-
-[../../sdk/SDK_BUILD_ARTIFACTS.md](../../sdk/build) · [../../development/DEVELOPMENT_AND_BUILD.md](../../development/build) · [../../business/BUSINESS_FLOWS.md](/architecture/business-flows)
+[设计系统与交互](./design-system) · [SDK 构建](/sdk/build) · [跨平台功能矩阵](/clients/compatibility-matrix) · [版本矩阵](/release/)

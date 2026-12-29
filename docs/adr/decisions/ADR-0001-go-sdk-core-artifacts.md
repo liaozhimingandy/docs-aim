@@ -23,7 +23,7 @@ lastVerified: 2026-12-28
 1. 能力核心用 **Go** 实现（`aim/aim-sdk-core`），通过 gomobile 输出平台产物。
 2. Android 只消费 **AAR**（Gradle 集成），iOS 只消费 **XCFramework**（Xcode 集成）；**移动端工程不得直接依赖 SDK Core 源码或 binding 源码**。
 3. 产物由 GitHub Actions 构建并发布到 release `sdk-latest`，客户端下载制品集成，不在本地用 gomobile 打包。
-4. SDK 内部维护 `aim_sdk/zz_invoke_registry.go` 手写注册表 + 契约快照 golden（`p7b_public_api.golden.txt`：161 个导出 API；`p7b_invoke_registry.golden.txt`：152 项注册）。
+4. SDK 内部维护 `aim_sdk/zz_invoke_registry.go` 手写注册表 + 契约快照 golden（`p7b_public_api.golden.txt`：165 个导出 API（旧文档 161 已过期；`p7b_compat_test.go` 仍断言 161，待修复）；`p7b_invoke_registry.golden.txt`：152 项注册）。
 
 ## 选择原因
 

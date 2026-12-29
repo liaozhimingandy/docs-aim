@@ -1,42 +1,88 @@
 {
-  "generatedAt": "2026-12-28T07:41:33.017Z",
-  "mode": "local",
+  "generatedAt": "2026-12-29T02:14:29Z",
+  "mode": "local-readonly-collection",
+  "collectionDate": "2026-12-29",
+  "note": "本轮只读采集当前仓库状态；未执行同步/checkout，reference 仍为旧快照并标记 STALE/NOT_SYNCED。",
   "sources": [
     {
       "name": "aim-server",
       "repository": "git@github.com:liaozhimingandy/aim-server.git",
-      "branch": "feat/ephemeral-messages",
-      "commit": "ee8dafa3678b959e5d3c60cc7bac731574591acc",
+      "localPath": "D:\\temp\\im\\workspace\\aim-server",
+      "branch": "main",
+      "commit": "386986a1853bda210ca7b2df870a3a9503b71662",
+      "dirty": true,
+      "dirtyNote": "7 个未跟踪 .env.bak-*（非代码改动）",
       "target": "docs/server/reference",
+      "referenceBranch": "feat/ephemeral-messages",
+      "referenceCommit": "ee8dafa3678b959e5d3c60cc7bac731574591acc",
       "files": 58,
-      "syncedAt": "2026-12-28T07:41:32.273Z"
+      "syncedAt": "2026-12-28T07:41:32.273Z",
+      "collectedAt": "2026-12-29T02:14:29Z",
+      "syncStatus": "STALE"
     },
     {
       "name": "aim-sdk-core",
       "repository": "git@github.com:liaozhimingandy/aim-sdk-core.git",
+      "localPath": "D:\\temp\\im\\workspace\\aim-core-sdk",
       "branch": "feat/official-account",
-      "commit": "975f9d730f9137fd272c50af92f1dcf0fc2579cf",
+      "commit": "9ec1bc947a408ab4bcb35f92c3b75757c5763aa1",
+      "dirty": false,
+      "dirtyNote": "",
       "target": "docs/sdk/reference",
+      "referenceBranch": "feat/official-account",
+      "referenceCommit": "975f9d730f9137fd272c50af92f1dcf0fc2579cf",
       "files": 41,
-      "syncedAt": "2026-12-28T07:41:32.536Z"
+      "syncedAt": "2026-12-28T07:41:32.536Z",
+      "collectedAt": "2026-12-29T02:14:29Z",
+      "syncStatus": "STALE"
     },
     {
       "name": "chat-android",
       "repository": "git@github.com:liaozhimingandy/chat.git",
+      "localPath": "D:\\temp\\im\\chat",
       "branch": "fix/audit-video-http-client",
-      "commit": "8e2d2e6947189d3d7d78ecca8d5d355c57ac7eb6",
+      "commit": "6827e24fee531ea2f6c24123ef88cf77fbe26992",
+      "dirty": false,
+      "dirtyNote": "",
       "target": "docs/clients/android/reference",
+      "referenceBranch": "fix/audit-video-http-client",
+      "referenceCommit": "8e2d2e6947189d3d7d78ecca8d5d355c57ac7eb6",
       "files": 24,
-      "syncedAt": "2026-12-28T07:41:32.775Z"
+      "syncedAt": "2026-12-28T07:41:32.775Z",
+      "collectedAt": "2026-12-29T02:14:29Z",
+      "syncStatus": "STALE"
     },
     {
       "name": "chat-ios",
       "repository": "git@github.com:liaozhimingandy/chat-ios.git",
+      "localPath": "D:\\temp\\im\\chat-ios",
       "branch": "feat/v27-quality",
-      "commit": "806509086eede73a103941df668b7bf086c78d56",
+      "commit": "b1d6d68e4a57620615a2d345e18c027a56e7aa05",
+      "dirty": true,
+      "dirtyNote": "10 项未提交修改/未跟踪文件（含 Features/Official/、StaticMapPreview.swift）",
       "target": "docs/clients/ios/reference",
+      "referenceBranch": "feat/v27-quality",
+      "referenceCommit": "806509086eede73a103941df668b7bf086c78d56",
       "files": 7,
-      "syncedAt": "2026-12-28T07:41:33.016Z"
+      "syncedAt": "2026-12-28T07:41:33.016Z",
+      "collectedAt": "2026-12-29T02:14:29Z",
+      "syncStatus": "STALE"
+    },
+    {
+      "name": "aim-web",
+      "repository": "git@github.com:liaozhimingandy/aim-web-demo.git",
+      "localPath": "/home/user/aim-web",
+      "branch": "fix/audit-web-seq-and-session",
+      "commit": "28853e3759ba357f24efd03da1acec12d54100ee",
+      "dirty": true,
+      "dirtyNote": "工作区 dirty（已修改 router/AppShell/MessageBubble/messageContent/messagePreview；未跟踪 src/features/official/、LocationMap.tsx 等）",
+      "target": "docs/clients/web/reference",
+      "referenceBranch": null,
+      "referenceCommit": null,
+      "files": 0,
+      "syncedAt": null,
+      "collectedAt": "2026-12-29T02:14:29Z",
+      "syncStatus": "NOT_SYNCED"
     }
   ]
 }

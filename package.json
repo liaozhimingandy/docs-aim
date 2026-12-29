@@ -19,8 +19,10 @@
     "index": "node scripts/generate-doc-index.mjs",
     "secrets": "node scripts/scan-secrets.mjs",
     "routes": "pwsh ./scripts/extract-routes.ps1 -ServerPath ../workspace/aim-server",
-    "validate": "node scripts/validate-docs.mjs && node scripts/validate-links.mjs",
-    "check": "npm run secrets && npm run validate && npm run docs:build"
+    "validate": "node scripts/validate-docs.mjs && node scripts/validate-links.mjs && node scripts/generate-doc-index.mjs --check && node scripts/validate-consistency.mjs",
+    "check": "npm run secrets && npm run index && npm run validate && npm run docs:build",
+    "consistency": "node scripts/validate-consistency.mjs",
+    "index:check": "node scripts/generate-doc-index.mjs --check"
   },
   "devDependencies": {
     "mermaid": "^11.4.1",

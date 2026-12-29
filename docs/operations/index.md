@@ -1,12 +1,12 @@
 ---
 title: "运维与故障排查"
-description: "日志检索：reqID 贯穿响应，排障时先取 reqID。"
+description: "AIM 运维健康检查、监控指标、日志位置与故障速查；响应体不含 reqID，排障使用 operationID/errCode/errDlt"
 status: PARTIAL
 source:
   repository: aim-docs-legacy
   path: "operations/OPERATIONS_AND_TROUBLESHOOTING.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 
@@ -24,7 +24,7 @@ lastVerified: 2026-12-28
 | RustFS | `curl -fsS http://127.0.0.1:10005/health` | 200 |
 | Kafka | `nc -z localhost 19094` | succeeded |
 | API | `curl -I https://api.aim.alsoapp.com/third/prometheus` | 200 |
-| 二维码服务 | `curl https://api.aim.alsoapp.com/qr/healthz` | 200 |
+| 探针 | `curl https://api.aim.alsoapp.com/healthz` 与 `/readyz` | 200（无需 token） |
 | WS | 客户端连 `wss://ws.aim.alsoapp.com` | 握手成功 |
 | 证书 | 见 §6 | 未过期 |
 
@@ -53,7 +53,7 @@ lastVerified: 2026-12-28
 | Redis | 容器 stdout |
 | SDK | 客户端本地 + 上报 `/logs/upload`（保留 28 天） |
 
-日志检索：`reqID` 贯穿响应，排障时先取 `reqID`。
+日志检索：请求追踪使用中间件 `operationID` 等字段；响应体只含 `errCode`/`errMsg`/`errDlt`/`data`，不含 `reqID`。排障先记录时间、用户/设备、接口路径、`errCode` 与 `errDlt`，再按容器日志关联。
 
 ## 4. 故障速查表
 

@@ -1,3 +1,14 @@
+---
+title: "docs 目录说明"
+description: "文档站点目录约定、硬约束与校验脚本入口"
+status: IMPLEMENTED
+source:
+  repository: docs-aim
+  path: "docs/README.md"
+  commit: ca4ccc66846389b9fe570bc0bf9d12ac533a1be2
+lastVerified: 2026-12-29
+---
+
 # docs 目录说明
 
 本站点源码目录，VitePress 以 `docs/` 为根（`vitepress dev docs`）。
@@ -33,7 +44,7 @@ docs/
 ## 硬约束
 
 1. `reference/` 目录内容由 `scripts/sync-sources.mjs` 生成，**不要手改**；结论写进同级人工目录。
-2. 除首页与 `README.md` 外，每个 `.md` 必须有 frontmatter：`title`、`description`、`status`、`source.{repository,path,commit}`；`lastVerified` 缺失只告警。
+2. 除首页外，每个 `.md` 必须有 frontmatter：`title`、`description`、`status`、`source.{repository,path,commit}`、`lastVerified`；`source.commit` 不确定时写 `UNKNOWN`。
 3. `README.md` 被 `srcExclude` 排除，不参与渲染，用于给仓库读者看。
 4. 图片放 `docs/public/`，引用写成 `/xxx.png`。
-5. 提交前跑 `npm run check`。
+5. 提交前跑 `npm run check`；一致性校验可单独跑 `npm run consistency`。

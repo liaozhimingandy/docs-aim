@@ -1,15 +1,17 @@
 ---
 title: "网络与 RTC"
-description: "客户端到服务端的网络路径、NAT 与端口放行、LiveKit 媒体直连的必须条件"
-status: IMPLEMENTED
+description: "客户端网络路径、端口放行、LiveKit 媒体边界与跨网络验证清单"
+status: PARTIAL
 source:
   repository: aim-server
-  path: "deploy/、internal/rtc/"
-  commit: ee8dafa
-lastVerified: 2026-12-28
+  path: "deploy/、internal/rtc/；运行容器只读核对"
+  commit: 386986a1853bda210ca7b2df870a3a9503b71662
+lastVerified: 2026-12-29
 ---
 
 # 网络与 RTC
+
+> 网络路径与端口来自项目约束与运行容器只读检查；跨网络媒体连通尚未完成验证（PARTIAL/NOT_VERIFIED）。
 
 ## 1. 路径
 
@@ -20,45 +22,50 @@ flowchart LR
   NG --> WS[msggateway:10001]
   NG --> FS[RustFS]
   NG --> LK[LiveKit 7880 信令]
-  APP -.->|UDP 媒体| LKM[LiveKit 媒体端口]
+  APP -.->|"TCP 7881（Nginx Stream）"| LKM[LiveKit 媒体]
+  APP -.->|"UDP 7882（宿主机直发）"| LKM
 ```
 
-## 2. 必须放行的端口
+## 2. 端口放行
 
 | 端口 | 协议 | 用途 |
 | --- | --- | --- |
-| 443 | TCP | 全部 HTTPS/WSS |
-| 10001 | TCP | 仅内网（经 Nginx 对外） |
-| 7880 | TCP | LiveKit 信令 |
-| 7881 | TCP | WebRTC TCP 回落 |
-| 7882 | UDP | WebRTC 媒体（按配置可能是端口段） |
+| 443 | TCP | 全部 HTTPS/WSS 入口 |
+| 10001 | TCP | AIM 保留（仅内部经 Nginx 对外） |
+| 7880 | TCP | LiveKit 信令（内部） |
+| 7881 | TCP | WebRTC TCP 回落（当前经 Nginx Stream） |
+| 7882 | UDP | WebRTC 媒体（当前宿主机直接发布） |
+| TURN | UDP/TCP/TLS | 运行配置未发现 TURN；未验证 |
 
-## 3. RTC 的三个必须条件
+## 3. 当前 RTC 网络事实与风险
 
-1. **`node_ip` 是客户端可达地址**（公网或内网对应地址），不能是容器内网 IP。
-2. **UDP 放行**，且 NAT 设备不要做破坏性改写。
-3. **证书与域名一致**：客户端连 `wss://rtc.aim.alsoapp.com`，Token 里的地址也要一致。
+1. LiveKit `node_ip` 当前为私网地址，`use_external_ip: false`；公网/跨网络客户端不能据域名可用推断 ICE 可达。
+2. UDP 7882 直接由宿主机发布，安全组/NAT 未在本轮验证；不能仅凭“信令能连上”声称媒体链路可用。
+3. 未发现 TURN 配置，不能声称 TURN 回退正常或已实现真实 IP 隐藏。
+4. 正式阶段需要同步处理：`node_ip`/外部 IP 策略、安全组、TCP/UDP、TURN（如需）、证书与域名一致。
 
-只有信令通、媒体不通 → 表现为"能接通、黑屏、没声音"。
+## 4. 验证清单（未完成）
 
-## 4. 测试阶段 vs 正式
-
-| 阶段 | 域名解析 | 现象 |
-| --- | --- | --- |
-| 测试 | 指向内网地址 | 离开内网连不上，属预期，不改 DNS |
-| 正式 | 指向真实地址 | 需要证书、端口、`node_ip` 一并切换 |
+- [ ] 不同运营商网络互拨
+- [ ] Wi-Fi/移动网络切换
+- [ ] NAT 环境
+- [ ] ICE Candidate 抓取与地址检查
+- [ ] UDP 媒体连接
+- [ ] TCP 回落
+- [ ] TURN 中继
+- [ ] 通话断线恢复
+- [ ] 群组通话
+- [ ] 媒体连接失败排查
 
 ## 5. 排查
 
-```powershell
-# 信令是否可达
-curl -vk https://rtc.aim.alsoapp.com
-# UDP 是否可达（在客户端网络环境执行）
-Test-NetConnection <host> -Port 7882 -InformationLevel Detailed
-```
-
 | 现象 | 判断 |
 | --- | --- |
-| 视频通话 3 秒后断 | Token 过期未续，或媒体端口被拦 |
-| 只有一方有画面 | 该方向 UDP 被拦 |
-| 局域网内正常、4G 异常 | `node_ip` 写的是内网地址 |
+| 信令失败 | 检查 DNS/证书/`rtc.aim.alsoapp.com` → LiveKit 7880 与 Token 地址一致性 |
+| 能接通但黑屏/无声 | 优先怀疑 ICE Candidate/`node_ip`、UDP 7882/TCP 7881 被拦、NAT 改写 |
+| 局域网正常、4G 异常 | 高度怀疑 `node_ip` 为私网或未启用可达外部地址策略 |
+| Token 过期中断 | 检查客户端是否处理 `rtc.group.token.expiring` 并调用 `/rtc/get_token` |
+
+## 6. 相关文档
+
+[域名、端口与 TLS](./domains) · [RTC 架构](../architecture/rtc-architecture) · [LiveKit](../integration/livekit)

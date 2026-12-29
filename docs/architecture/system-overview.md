@@ -1,6 +1,6 @@
 ---
 title: "AIM 系统总体架构"
-description: "subgraph Edge[\"统一入口 Nginx（TLS 终止）\"] N1[\"api.aim.alsoapp.com\"] N2[\"ws.aim.alsoapp.com\"] N3[\"file.aim.alsoapp.com\"] N4[\"rtc.aim.alsoapp.com\"] "
+description: "AIM 系统总体架构：组件、端口、域名、依赖关系与数据层职责，回答系统由什么组成、彼此怎么连、数据往哪走。"
 status: IMPLEMENTED
 source:
   repository: aim-docs-legacy

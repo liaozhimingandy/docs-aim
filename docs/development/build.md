@@ -113,7 +113,7 @@ npm run build
 | --- | --- | --- |
 | 单元测试 | Server / SDK 非 DB 包 | IMPLEMENTED（本轮 PASS） |
 | 集成测试 | DB 相关（需隔离库） | BLOCKED（Docker 不可用） |
-| 契约测试 | SDK golden（161/152） | IMPLEMENTED |
+| 契约测试 | SDK golden（165 public API / 152 invoke registry；注意 `p7b_compat_test` 旧断言 161） | IMPLEMENTED |
 | 跨端 E2E | 官方账号场景 A–D | PARTIAL（最近一次 8/8 PASS，之后有迁移变更未复跑） |
 | 客户端测试 | Android 单测 / iOS 单测 | BLOCKED（工具链）/ NOT_VERIFIED |
 | Web 测试 | vitest | IMPLEMENTED（63/63） |
@@ -131,3 +131,11 @@ npm run build
 ## 10. 相关文档
 
 [CI_CD.md](./ci-cd) · [../operations/OPERATIONS_AND_TROUBLESHOOTING.md](../operations/index) · [../sdk/SDK_BUILD_ARTIFACTS.md](../sdk/build)
+
+## 阶段 B 版本记录（2026-12-29）
+
+- SDK Core：`feat/official-account` @ `9ec1bc9`，`version/version=v27.1.0-beta`，`AIM_VERSION=27.0.0-beta`（冲突）；golden 165/152，兼容测试断言仍 161。
+- Android：`fix/audit-video-http-client` @ `6827e24`，versionName `27.1.0-beta` (3)；AAR 实际 SHA-256 与 sidecar 不一致。
+- iOS：`feat/v27-quality` @ `b1d6d68`，dirty=10；XcodeGen `project.yml`，未 Xcode 构建。
+- Web：`fix/audit-web-seq-and-session` @ `28853e3`，dirty；WASM build-info 指向旧 commit `a0f2242`。
+- 完整矩阵见 [版本发布策略与当前版本矩阵](/release/)。

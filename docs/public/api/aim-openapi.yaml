@@ -57,10 +57,12 @@ components:
         errMsg:
           type: string
           example: "输入参数错误"
-        errDlgID:
+        errDlt:
           type: string
-        reqID:
-          type: string
+          description: 错误细节（真实 ApiResponse 字段；不存在 errDlgID/reqID）
+        data:
+          type: object
+          description: 可选业务负载；失败时通常省略
     Pagination:
       type: object
       properties:
@@ -89,16 +91,22 @@ components:
         userID:
           type: string
           example: "u_00000000-0000-7000-8000-000000000001"
-    Episode:
+    ApiResponse:
       type: object
-      description: 通用业务响应包装
+      description: 通用业务响应包装（对应 aim-server third_party/aim-tools/apiresp/resp.go）
       properties:
         errCode:
           type: integer
+          description: 0 成功；非 0 见 /api/errors
         errMsg:
           type: string
+          description: 稳定错误名/摘要，仅用于排查
+        errDlt:
+          type: string
+          description: 错误细节，可为空
         data:
           type: object
+          description: 业务负载（omitempty）
 paths:
   /auth/logto/exchange:
     post:
@@ -123,7 +131,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -157,7 +165,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -195,7 +203,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -235,7 +243,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -273,7 +281,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -301,7 +309,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -337,7 +345,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -371,7 +379,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -401,7 +409,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -438,7 +446,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -491,7 +499,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -523,7 +531,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: "#/components/schemas/Episode"
+                  - $ref: "#/components/schemas/ApiResponse"
                   - type: object
                     properties:
                       data:
@@ -561,3 +569,41 @@ paths:
       responses:
         "200":
           description: 成功
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: 登出当前设备
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /auth/logout-all:
+    post:
+      tags: [auth]
+      summary: 登出全部设备
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+  /healthz:
+    get:
+      tags: [probe]
+      summary: 存活探针（无需 token）
+      security: []
+      responses:
+        "200":
+          description: 存活
+  /readyz:
+    get:
+      tags: [probe]
+      summary: 就绪探针（无需 token）
+      security: []
+      responses:
+        "200":
+          description: 就绪

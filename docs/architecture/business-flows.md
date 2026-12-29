@@ -6,7 +6,7 @@ source:
   repository: aim-docs-legacy
   path: "architecture/DATA_FLOW.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 
@@ -113,7 +113,7 @@ sequenceDiagram
   A->>A2: WS 来电事件（rtc.call）
   A2->>A: POST /rtc/accept_call
   A-->>A2: LiveKit Token
-  A1->>L: 连接信令 + 媒体（UDP 7881/TURN）
+  A1->>L: 连接信令 WSS 443 + 媒体（当前配置 UDP 7882 / TCP 7881；TURN 未验证）
   A2->>L: 连接
   L-->>A: Webhook（POST /rtc/webhook/livekit，JWT HS256 校验）
   A->>A: 业务状态推进 + 对账（15s 周期，租约选主）
@@ -184,4 +184,4 @@ sequenceDiagram
 
 ## 9. 相关文档
 
-[api/WEBSOCKET_PROTOCOL.md](../api/websocket/protocol) · [business/BUSINESS_FLOWS.md](/architecture/business-flows) · [architecture/RTC_ARCHITECTURE.md](./rtc-architecture)
+[WebSocket 协议详解](../api/websocket/protocol) · [数据流导航](./data-flow) · [RTC 架构](./rtc-architecture)

@@ -1,12 +1,12 @@
 ---
 title: "技术决策（ADR）索引"
-description: "AIM 已接受的六个关键技术决策：SDK 产物、账号映射、环境隔离、对象存储、入口与端口、官方账号与阅后即焚"
+description: "AIM 关键技术决策索引：SDK 产物、账号映射、环境隔离、对象存储、入口与端口、官方账号与阅后即焚、SDK CI 分支策略"
 status: IMPLEMENTED
 source:
   repository: docs-aim
   path: "docs/adr/index.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 # 技术决策（ADR）索引
@@ -21,6 +21,7 @@ ADR 记录**为什么这么做**。想快速了解“代码为什么长这样”
 | [ADR-0004](./decisions/ADR-0004-rustfs-object-storage) | RustFS / S3 对象存储与 URL 生成 | 桶名绑定项目名；域名与桶解耦；客户端直传 | [RustFS](/integration/rustfs)、[存储架构](/architecture/storage-architecture) |
 | [ADR-0005](./decisions/ADR-0005-nginx-entry-and-ports) | Nginx 统一入口、端口保留与 LiveKit RTC 边界 | 10001 固定；四域名统一入口；媒体不走 HTTP 反代 | [部署拓扑](/architecture/system-topology)、[Nginx](/deployment/nginx) |
 | [ADR-0006](./decisions/ADR-0006-official-account-and-ephemeral) | 官方账号独立主体与阅后即焚生命周期 | 官方账号与好友分离；焚毁策略覆盖多端与离线 | [官方账号平台](/architecture/official-account)、[阅后即焚](/architecture/ephemeral-message) |
+| [ADR-0007](./decisions/ADR-0007-sdk-ci-branch-policy) | SDK CI 分支策略与当前 Workflow 冲突 | 应由 SDK 专用分支触发；当前 `main/develop` 触发冲突，未修改 workflow | [SDK 构建](/sdk/build)、[CI/CD](/development/ci-cd) |
 
 ## 写法约定
 

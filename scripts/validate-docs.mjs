@@ -3,7 +3,7 @@
  * validate-docs.mjs —— 文档结构与状态校验（硬门禁）
  *
  * 检查项：
- *   1. 每篇文档必须有 frontmatter，且含 title / status / source.repository / source.path / lastVerified；
+ *   1. 每篇正式文档必须有 frontmatter，且含 title / description / status / source.repository / source.path / source.commit / lastVerified；
  *   2. status 必须是约定的 7 个取值之一（防止出现“已完成”这类口语状态）；
  *   3. commit 字段存在即可（UNKNOWN 允许，但空值不行）；
  *   4. 自动同步区（reference 目录）允许无 frontmatter，因为内容是源仓库原文。
@@ -52,6 +52,7 @@ function parseFrontmatter(text) {
   }
   return {
     title: get('title'),
+    description: get('description'),
     status: get('status'),
     lastVerified: get('lastVerified'),
     repository: srcGet('repository'),
@@ -69,17 +70,18 @@ for (const file of files) {
   const fm = parseFrontmatter(fs.readFileSync(file, 'utf8'))
   if (!fm) {
     // 首页与 README 允许无 frontmatter
-    if (rel === 'index.md' || rel.endsWith('README.md')) continue
+    if (rel === 'index.md') continue
     errors.push(`${rel}: 缺少 frontmatter`)
     continue
   }
   if (!fm.title) errors.push(`${rel}: frontmatter 缺少 title`)
+  if (!fm.description) errors.push(`${rel}: frontmatter 缺少 description`)
   if (!fm.status) errors.push(`${rel}: frontmatter 缺少 status`)
   else if (!ALLOWED_STATUS.has(fm.status)) errors.push(`${rel}: status 非法（${fm.status}），只能是 ${[...ALLOWED_STATUS].join(' / ')}`)
   if (!fm.repository) errors.push(`${rel}: frontmatter 缺少 source.repository`)
   if (!fm.srcPath) errors.push(`${rel}: frontmatter 缺少 source.path`)
   if (!fm.commit) errors.push(`${rel}: frontmatter 缺少 source.commit（无 git 信息请写 UNKNOWN）`)
-  if (!fm.lastVerified) warnings.push(`${rel}: 缺少 lastVerified`)
+  if (!fm.lastVerified) errors.push(`${rel}: frontmatter 缺少 lastVerified`)
 }
 
 console.log(`[validate-docs] 检查 ${files.length} 篇（已跳过 reference/ 自动同步区）`)

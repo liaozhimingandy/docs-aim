@@ -1,108 +1,64 @@
 ---
-title: "SDK 构建产物与集成"
-description: "CGO_ENABLED=0 只覆盖纯 Go 包；pkg/db、storage/sqlite 需 cgo，本机 MinGW 为 32 位 → **BLOCKED**。 - 本地**不能**产出 AAR/XCFramework（需 gomobile + Android NDK / X"
-status: IMPLEMENTED
+title: "SDK Core 构建与发布"
+description: "Go SDK Core 构建、四类产物边界、实际 CI 触发策略与冲突记录"
+status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "sdk/SDK_BUILD_ARTIFACTS.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: aim-core-sdk
+  path: ".github/workflows/build.yml、version/version、AIM_VERSION"
+  commit: 9ec1bc947a408ab4bcb35f92c3b75757c5763aa1
+lastVerified: 2026-12-29
 ---
 
+# SDK Core 构建与发布
 
-> 文档状态：IMPLEMENTED（workflow 与产物名取自 `.github/workflows/build.yml`；本地产物状态实测）
-> 适用范围：客户端集成、发布
-> 最后更新时间：2026-12-28
+## 1. 产物形态（Go 实现，不是 Rust）
 
-## 1. 产物矩阵
-
-| 平台 | 产物 | 构建环境 | 集成方式 | 消费方 |
-| --- | --- | --- | --- | --- |
-| Android | `aim-sdk-android.aar` | GitHub Actions（Linux 容器 + Android SDK/NDK） | Gradle 本地 `libs/` 或 Maven 本地仓库 | `chat`（AGP + Kotlin 2.2.10） |
-| iOS | `aim-sdk-ios-xcframework.zip` | GitHub Actions `macos-latest` | Xcode 内嵌 XCFramework | `chat-ios` |
-| Web | wasm 内核 | 同 Android CI 产物链 | 前端静态资源 | `aim-web` |
-| RTC | 无 SDK 产物 | 平台原生 LiveKit SDK | 原生集成 | Android / iOS |
-
-> **硬约束**：客户端只能消费构建产物，**不得**把 `aim-core-sdk` 源码或 binding 源码作为移动端工程依赖。
-
-## 2. CI 工作流
-
-| 项 | 值 |
-| --- | --- |
-| 文件 | `.github/workflows/build.yml`（name: AIM SDK Platform Build） |
-| 触发 | `push` → `main`/`develop`、tag `v*`；`pull_request` → `main`/`develop`；`workflow_dispatch` |
-| iOS Runner | `macos-latest` |
-| 产物发布 | release `sdk-latest` |
-| 匿名下载 | `https://github.com/liaozhimingandy/aim-sdk-core/releases/download/sdk-latest/aim-sdk-ios-xcframework.zip`（同名 `.txt` 校验文件） |
-| 权限 | `contents: write` 仅用于发布产物（Actions artifact 下载需登录，故走 release） |
-
-## 3. 本地可执行的部分
-
-```powershell
-$env:PATH="D:\temp\im\go-win\go\bin;"+$env:PATH
-$env:GOCACHE="D:\temp\im\.cache\go-build"
-$env:GOFLAGS="-p=2"
-$env:CGO_ENABLED="0"
-cd D:\temp\im\workspace\aim-core-sdk
-go build ./...
-go test ./aim_sdk/... ./client/... -count=1
-```
-
-- `CGO_ENABLED=0` 只覆盖纯 Go 包；`pkg/db`、`storage/sqlite` 需 cgo，本机 MinGW 为 32 位 → **BLOCKED**。
-- 本地**不能**产出 AAR/XCFramework（需 gomobile + Android NDK / Xcode）。
-
-## 4. 集成步骤
-
-### Android（Gradle）
-
-```kotlin
-// app/build.gradle.kts（示例）
-dependencies {
-    implementation(files("libs/aim-sdk-android.aar"))
-}
-```
-
-要点：`compileSdk 36`、`minSdk 24`、Java 17；AAR 变更后需 `Clean + Rebuild` 并更新 `libs/`；不得同时引入源码模块。
-
-### iOS（Xcode）
-
-1. 下载 zip 并解压得 `AIMCore.xcframework`。
-2. 替换 `chat-ios/sdk/AIMCore.xcframework`。
-3. 在 target 的 *Frameworks, Libraries, and Embedded Content* 中设为 *Embed & Sign*。
-4. 命令行校验：`grep -c official AIMCore.xcframework/**/AIMCore` 应 > 0（用于确认新能力已进入产物）。
-
-> 当前 `chat-ios` 内的 XCFramework 仍是 `6333ea`（2026-12-26，run 51922820707）产物，对 `/official/accounts` **0 命中** → 官方账号 iOS 接入无法编译验证（BLOCKED：需先触发 `workflow_dispatch`）。
-
-## 5. 版本与校验
-
-| 项 | 做法 |
-| --- | --- |
-| 版本号 | 由 SDK `pkg/version` 与 tag 决定；AAR/XCFramework 文件名不带版本时以 release 记录为准 |
-| 校验 | 下载 `.txt` 校验文件比对 SHA256；不一致禁止集成 |
-| 可追溯 | 记录 run id（例：iOS `51922820707`）到客户端升级说明 |
-| 升级流程 | 拉新产物 → 替换 → 编译 → 冒烟（登录/收发/RTC/官方账号）→ 提交 |
-
-```powershell
-Get-FileHash .\aim-sdk-ios-xcframework.zip -Algorithm SHA256
-```
-
-## 6. 兼容性
-
-| SDK | Server | Android | iOS |
-| --- | --- | --- | --- |
-| v27.1.0-beta 线 | v27.1.0-beta 线 | compileSdk 36 / Java 17 | Xcode 15+（macOS runner） |
-
-跨线升级（如 v26 → v27）必须查 [../release/VERSIONING_AND_RELEASE.md](../release/index)。
-
-## 7. 常见问题
-
-| 现象 | 原因 | 处理 |
+| 消费端 | 产物 | 当前状态（2026-12-29） |
 | --- | --- | --- |
-| iOS 编译报找不到符号（official*） | XCFramework 过旧 | 换新产物 |
-| Android 运行崩溃 NoClassDefFound | AAR 未同步更新 | Clean/Rebuild + 校验 AAR 时间戳 |
-| CI 下载 404 | release `sdk-latest` 尚未产出 | 先跑一次 workflow |
-| 契约快照测试失败 | 导出 API 计数变化 | 确认变更合理后 `-p7b-update-golden` 重建 |
+| Go 服务/工具 | Go module | 当前分支 `feat/official-account` @ `9ec1bc947a408ab4bcb35f92c3b75757c5763aa1` |
+| Android | AAR：`core/aim-sdk/libs/aim-sdk-release.aar` | 文件存在，SHA-256 `ade84bd23a41be7732643115fdaed4958314b23d5313c6276b7ac17ed84b00c2`；来源 commit 未记录，sidecar 哈希过期 → PARTIAL |
+| iOS | XCFramework：`sdk/AIMCore.xcframework`（device + simulator） | 文件存在，实测 device `libaim_sdk.a` SHA-256 `e9b37af98209bea1f73dbae88acfaa4a897c96a21c5fb66d3d1240ad442871e7`；来源 commit 未记录 → NOT_VERIFIED |
+| Web | WASM：`aim-web/public/sdk/aim.wasm` + `build-info.json` | build-info 指向旧 commit `a0f2242` 且 `git_dirty:true` → STALE |
+| RTC | 平台原生 LiveKit SDK（外部） | 版本未核对 → NOT_VERIFIED |
 
-## 8. 相关文档
+移动端只能消费构建产物，不应直接导入 SDK Core 源码。
 
-[SDK_ARCHITECTURE.md](./architecture) · [SDK_API_REFERENCE.md](./api-reference) · [../development/DEVELOPMENT_AND_BUILD.md](../development/build)
+## 2. 版本文件
+
+- `version/version`：`v27.1.0-beta`
+- `AIM_VERSION`：`27.0.0-beta`（与 `version/version` 冲突，未修改源码）
+- 历史与当前 Tag：最新 `v27.1.0-beta`；版本语义与 App 版本独立演进。
+
+## 3. CI 实际配置与既定决策冲突
+
+`.github/workflows/build.yml` 当前：
+
+- `push` 分支：`main`、`develop`；tag：`v*`
+- `pull_request`：`main`、`develop`
+- `workflow_dispatch`
+
+项目既定决策：**SDK CI 应由 SDK 专用分支触发，不得擅自扩大为 main 分支触发**。
+
+处理：本轮仅如实记录冲突与风险，**不修改** SDK workflow、发布权限或分支保护。建议后续由维护者单独评审调整 workflow（例如仅 `feat/**`/`fix/**` 或专用发布分支 + tag），并同步更新 [ADR-0004](/adr/decisions/ADR-0007-sdk-ci-branch-policy)。
+
+## 4. 本地流程（不在本轮执行源仓库构建）
+
+```bash
+# 只读契约核对
+wc -l aim_sdk/testdata/p7b_public_api.golden.txt   # 期望 165
+wc -l aim_sdk/testdata/p7b_invoke_registry.golden.txt # 期望 152
+# 常规测试（本轮未复跑；注意 p7b_compat_test.go 仍断言 161）
+go test ./...
+# Android
+./gradlew :android:assembleRelease   # 产物 AAR
+# iOS
+xcodebuild -scheme AimSDK -destination 'generic/platform=iOS' archive  # 产物 XCFramework
+# Web
+GOOS=js GOARCH=wasm go build -o aim.wasm ./cmd/wasm
+```
+
+Android 端集成时禁止本地打包 SDK Core AAR；必须下载 GitHub Actions 远程构建产物（项目经验约束）。
+
+## 5. 校验
+
+`node scripts/validate-consistency.mjs` 会检查文档中的 165/152 与实际 golden 文件行数一致（源仓库存在时）。

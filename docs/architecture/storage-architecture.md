@@ -1,11 +1,12 @@
 ---
 title: "对象存储与文件架构"
+description: "对象存储（RustFS/S3）、桶与域名解耦、对象保留分组与 URL 生成规则"
 status: IMPLEMENTED
 source:
   repository: aim-docs-legacy
   path: "architecture/STORAGE_ARCHITECTURE.md"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 

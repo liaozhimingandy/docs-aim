@@ -1,3 +1,5 @@
+> **历史同步快照**：本目录由 `scripts/sync-sources.mjs` 自动同步，可能滞后于源仓库当前代码；历史域名/术语仅作追溯，当前规范以同域人工文档为准。
+
 # clients/android/reference/docs
 
 <!-- AUTO:LIST:START -->

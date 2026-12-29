@@ -36,7 +36,7 @@ docker cp aim-postgres:/tmp/aim.dump .\backup\aim-$(Get-Date -Format yyyyMMdd).d
 
 1. 停业务进程（`aim-api`、网关、transfer、crontask），避免写入；
 2. 恢复 PostgreSQL；
-3. 校验迁移版本与表数量（`\dt`，期望 65 张业务表）；
+3. 校验迁移版本与表数量（`\dt`；静态解析最终表为 59 张，线上实际数量须记录为实测值，本轮未连接生产库验证）；
 4. 恢复对象存储；
 5. 起 `aim-rpc` → `aim-api` → 网关 / transfer / push / crontask；
 6. 验证：`/readyz`、登录、发消息、拉媒体、通话。

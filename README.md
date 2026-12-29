@@ -1,3 +1,14 @@
+---
+title: "docs-aim 文档中心"
+description: "AIM 技术文档仓库总览、运行方式、来源分类与脚本/CI 清单"
+status: IMPLEMENTED
+source:
+  repository: docs-aim
+  path: "README.md"
+  commit: ca4ccc66846389b9fe570bc0bf9d12ac533a1be2
+lastVerified: 2026-12-29
+---
+
 # docs-aim —— AIM 内部技术文档中心
 
 AIM 各仓库的技术文档在这里集中归集、核对、发布。站点用 VitePress 构建，产出的静态站点**不依赖任何源仓库在线可访问**：所有内容在构建前已经落盘到本仓库。

@@ -1,55 +1,60 @@
 ---
-title: "AIM V1 兼容性矩阵（AIM_V1_COMPATIBILITY_MATRIX）"
-status: IMPLEMENTED
+title: "版本兼容矩阵与 API 快照"
+description: "当前组件兼容性、SDK golden 契约计数、iOS/Android 平台要求与历史 v1.0.0 兼容记录"
+status: PARTIAL
 source:
-  repository: aim-server
-  path: "docs/AIM_V1_COMPATIBILITY_MATRIX.md"
-  commit: ee8dafa3678b959e5d3c60cc7bac731574591acc
-lastVerified: 2026-12-28
+  repository: aim-core-sdk
+  path: "aim_sdk/testdata/p7b_*.golden.txt；五仓库只读采集"
+  commit: 9ec1bc947a408ab4bcb35f92c3b75757c5763aa1
+lastVerified: 2026-12-29
 ---
 
-> 说明：本文件记录迁移前的历史基线。对象存储已在后续变更中从 MinIO 迁移为 RustFS，当前部署与配置以 `docs/OBJECT_STORAGE.md` 为准。
+# 版本兼容矩阵
 
-# AIM V1 兼容性矩阵（AIM_V1_COMPATIBILITY_MATRIX）
+> 当前组件版本与产物哈希见 [版本发布策略与当前版本矩阵](./)。本页只记录**兼容契约、平台要求与已确认冲突**；历史 v1.0.0 记录保留在附录。
 
-本文件记录 AIM 自有版本基线的组件组合与验证环境。基线状态为 **v0.1.0 预发布基线**，不代表正式 V1 发布。
+## 1. SDK Core 契约快照（2026-12-29）
 
-| 项目 | 内容 |
-|---|---|
-| SDK 仓库 | `aim-core-sdk`（`D:\temp\im\workspace\aim-core-sdk`） |
-| SDK Commit | `5f8f206ff16de81d064d3cc96a47cebd6e427ebc` |
-| SDK 版本 | `0.1.0`（`AIM_VERSION`，tag `v0.1.0`） |
-| 源码来源 | AIM SDK Core `d6e0b549`（tag `v3.8.3-patch.15`） |
-| Server 仓库 | `aim-server`（`D:\temp\im\workspace\aim-server`） |
-| Server Commit | `8258b8b1918ca9c3c112eee1ad4bba1724010273` |
-| Server 版本 | `0.1.0`（`AIM_VERSION`，tag `v0.1.0`） |
-| 源码来源 | AIM Server `649c1743`（p07/p07c-reliability） |
-| 协议版本 | 沿用 AIM v3 protobuf / WebSocket 协议（`github.com/liaozhimingandy/protocol`），未改动 |
-| Go 版本（SDK） | Go 1.27.5（模块声明 go 1.27.0） |
-| Go 版本（Server） | Go 1.27.5（模块声明 go 1.27.0） |
-| PostgreSQL 版本 | 19.x（容器 `aim-pg19`，库 `aim`，端口 15432） |
-| Redis 版本 | 7-alpine（容器 `yourim-p06-redis`） |
-| Kafka 版本 | apache/kafka:3.9.0（容器 `yourim-p06-kafka`，toRedis 2 分区 / toPG 1 分区） |
-| MinIO 版本 | 本地镜像 `aim/minio:local`（10005 API / 10006 控制台） |
-| 操作系统（验证） | Windows 11 + PowerShell 7.6.4；Docker Desktop |
-| 服务发现 | 静态发现（`enable: static`），未依赖 etcd |
+| 项 | 值 | 证据 |
+| --- | --- | --- |
+| SDK 分支 / Commit | `feat/official-account` / `9ec1bc947a408ab4bcb35f92c3b75757c5763aa1` | `git` 只读采集 |
+| Tag / version/version | `v27.1.0-beta` / `v27.1.0-beta` | 文件读取 |
+| `AIM_VERSION` | `27.0.0-beta`（冲突，不用于契约判断） | 文件读取 |
+| Public API golden | **165** 行 | `aim_sdk/testdata/p7b_public_api.golden.txt` 实测行数 |
+| Invoke registry golden | **152** 行 | `aim_sdk/testdata/p7b_invoke_registry.golden.txt` 实测行数 |
+| 兼容测试断言 | `p7b_compat_test.go` 仍写 `wantAPICount=161` | 与 golden 不一致，记为已知失败风险；本轮未修改源码、未复跑测试 |
+| 事件协议版本 | `aim.v1` | WS 子协议锚点 |
 
-## 版本规则
+> 旧文档中“161 个导出 API”“161 行 golden”均已过期。当前口径：**165 public API / 152 invoke registry**；若测试失败，以源码 golden 与兼容测试修复需求为准，不在文档中掩盖。
 
-1. SDK 与 Server 分别维护版本号，不要求同步发布。
-2. 每次 SDK 或 Server 升级，必须在 AIM 自有环境重跑联合兼容测试后才能更新本矩阵。
-3. 协议重大变更必须显式版本化，并提供迁移说明。
-4. 不再以 AIM 上游版本作为升级依据；上游标签仅作历史来源记录。
+## 2. 平台与产物兼容要求
 
-## 已验证的兼容组合
+| 组件 | 最低/目标 | 产物/构建要求 |
+| --- | --- | --- |
+| Server | Go 服务端；PostgreSQL / Redis / Kafka / RustFS / LiveKit / Logto / Nginx | 路由 257 条；迁移 0001–0036（静态最终 59 表，空库未验证） |
+| Android App | `compileSdk=36`、`minSdk=24`、`targetSdk=34`、JVM 17、Kotlin；`versionName=27.1.0-beta`、`versionCode=3` | 只消费 AAR（`core/aim-sdk/libs/aim-sdk-release.aar`）；不直接导入 SDK Core 源码 |
+| iOS App | iOS Deployment Target `16.0`；XcodeGen `project.yml`；`MARKETING_VERSION=27.1.0`、`CURRENT_PROJECT_VERSION=2` | 只消费 XCFramework（`sdk/AIMCore.xcframework`，含 device + simulator）；不直接导入 SDK Core 源码 |
+| Web App | Node `>=20.19.0`；`aim-web-demo` `27.1.0-beta` | 消费 `public/sdk/aim.wasm` + `build-info.json`；当前 build-info 为旧 commit 且 dirty（STALE） |
+| RTC Native | LiveKit 客户端原生 SDK（平台各自） | 服务端 LiveKit Server `v1.14`；客户端原生版本未核对 → NOT_VERIFIED |
 
-| 组合 | 结论 | 依据 |
-|---|---|---|
-| SDK v0.1.0 + Server v0.1.0 + PostgreSQL 19 + Redis 7 + Kafka 3.9.0 + MinIO(本地) | PASS（核心业务闭环，11 个端到端 stage 全通过） | `AIM_MONGO_REMOVAL_AND_E2E_REPORT.md` |
+## 3. 跨组件兼容规则
 
-## 已知不兼容/未验证
+1. SDK Core 的公开 API/事件是各端共同契约；各端只通过构建产物接入，不复制核心业务逻辑。
+2. 移动端 AAR/XCFramework 与 Web WASM 可来自不同构建批次；发布说明必须记录各自来源 commit（当前无法追溯的标记 NOT_VERIFIED）。
+3. 事件名以统一协议 `rtc.group.*` 等为准；SDK 本地常量与线缆名可能相差 `rtc.` 前缀（如 `group.token.expiring` → `rtc.group.token.expiring`）。
+4. 数据库迁移只前向；客户端与 Server 兼容需覆盖“旧客户端 + 新 Server”至少一个发布周期。
+5. 版本号独立演进：App `27.1.0` 不等于 SDK `v27.1.0-beta`，也不等于 Server `v27.0.3-beta`。
 
-- 64 位 CGO 构建在本机不可用（仅 32 位 MinGW gcc 6.3）；SDK 的 sqlite 依赖在 `CGO_ENABLED=0` 下为 stub。
-- Android / iOS / WASM 未实际构建与测试，不能宣称兼容。
-- PostgreSQL 19 已成为唯一消息存储，MongoDB 已彻底移除；旧 Mongo 数据未迁移，历史数据迁移不在本次范围。
+## 4. 客户端能力证据
 
+各功能在 Server / SDK Core / Android / iOS / Web 的证据状态见 [跨平台功能矩阵](/clients/compatibility-matrix)。任何未构建、未真机验证的能力不得标为 `IMPLEMENTED`。
+
+## 5. 附录：历史 v1.0.0 兼容记录（2026-04，不再代表当前）
+
+| 端 | 基线 | 当前情况 |
+| --- | --- | --- |
+| Android | 1.0.0 (1) | 已升级到 27.1.0-beta (3)；AAR 换版 |
+| iOS | 1.0.0 (1) | 已升级到 27.1.0 (2)，但工作区 dirty，未提交功能不代表发布 |
+| Web | 1.0.0 | 已升级到 27.1.0-beta；WASM build-info 落后 |
+
+历史 `409` 等旧错误码说明不再代表当前错误码体系，以 [错误码](/api/errors) 为准。

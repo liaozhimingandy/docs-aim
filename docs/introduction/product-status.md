@@ -1,72 +1,52 @@
 ---
-title: "AIM 产品总览"
-description: "AIM 是一套可自部署的即时通讯产品：移动端（Android / iOS）+ Web 端 + 跨平台 Go SDK + 统一 IM 服务端，支持单聊、群聊、音视频通话、表情包、Reaction、@、位置、阅后即焚、官方账号与系统安全通知。"
-status: IMPLEMENTED
+title: "产品状态与版本现状"
+description: "AIM 当前五端状态、能力证据分级、已知冲突与未验证事项总览"
+status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "PRODUCT_OVERVIEW.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: aim-docs
+  path: "五仓库只读采集 2026-12-29"
+  commit: ca4ccc66846389b9fe570bc0bf9d12ac533a1be2
+lastVerified: 2026-12-29
 ---
 
+# 产品状态与版本现状
 
-> 文档状态：IMPLEMENTED（功能状态依据代码与既有验收报告；未验证项已显式标注）
-> 适用范围：产品、测试、新入职工程师
-> 最后更新时间：2026-12-28
+> 采集日期：2026-12-29。状态含义：`IMPLEMENTED` 需代码与相应验证证据充分；`PARTIAL` 为部分实现/部分验证；`NOT_VERIFIED` 为无法确认；`NOT_IMPLEMENTED` 为确认未做。**静态代码入口不等同于功能完成。**
 
-## 1. 产品一句话
+## 1. 五端现状
 
-AIM 是一套可自部署的即时通讯产品：移动端（Android / iOS）+ Web 端 + 跨平台 Go SDK + 统一 IM 服务端，支持单聊、群聊、音视频通话、表情包、Reaction、@、位置、阅后即焚、官方账号与系统安全通知。
-
-## 2. 端与能力边界
-
-| 端 | 定位 | 核心能力 | 明确不做 |
+| 端 | 仓库/分支/Commit | Dirty | 当前可确认结论 |
 | --- | --- | --- | --- |
-| Android | 主客户端（功能最全） | 消息、通讯录、聊天、表情市场/管理、官方账号、群语音视频、二维码、设备管理、隐私设置 | 不使用 Web 端旧图标；不直接依赖 SDK Core 源码 |
-| iOS | 主客户端 | 与 Android 对齐的消息/会话/通话/表情/官方账号 | iOS 群聊 @ 输入提醒、官方账号 SwiftUI 仍为 PARTIAL |
-| Web | 轻量客户端 | 消息、通讯录、设置（最简）、语音与视频通话、扫码登录 | **不开放**表情市场/管理，只做安装状态同步；不承载 @ 输入提醒等移动端专有能力 |
-| SDK Core | 能力中心 | 161 个导出 API、152 项 invoke 注册、事件监听、SQLite 本地持久化 | 不承载平台 UI，不做语言层业务事件重复实现 |
+| Server | `aim-server` / `main` / `386986a1853bda210ca7b2df870a3a9503b71662` | 7 个未跟踪 `.env.bak-*` | 路由 257 条、迁移 36 个（静态最终 59 表）；本轮未重新编译/测试/部署验证 |
+| SDK Core | `aim-core-sdk` / `feat/official-account` / `9ec1bc947a408ab4bcb35f92c3b75757c5763aa1` | 0 | golden 165/152；版本文件冲突（`v27.1.0-beta` vs `AIM_VERSION 27.0.0-beta`）；`p7b_compat_test` 断言 161 过期；CI 分支策略与决策冲突（未改 workflow） |
+| Android | `chat` / `fix/audit-video-http-client` / `6827e24fee531ea2f6c24123ef88cf77fbe26992` | 0 | versionName `27.1.0-beta` (3)；AAR 存在且哈希已算，但来源 commit 未记录、sidecar 哈希过期；未重新构建/真机 |
+| iOS | `chat-ios` / `feat/v27-quality` / `b1d6d68e4a57620615a2d345e18c027a56e7aa05` | **10** | XcodeGen `project.yml`、iOS 16.0、XCFramework 存在；官方账号/位置预览等为未提交修改，不能算已发布；未 Xcode 编译 |
+| Web | `aim-web` / `fix/audit-web-seq-and-session` / `28853e3759ba357f24efd03da1acec12d54100ee` | **dirty** | package `27.1.0-beta`、Node `>=20.19.0`；WASM build-info 指向旧 commit 且 dirty；官方账号/位置等含未提交文件；未构建/部署 |
 
-## 3. 功能状态总表
+## 2. 能力状态摘要
 
-标记含义见 [DOCUMENTATION_STANDARDS.md](../development/coding-standards) 第 3 节。
-
-| 模块 | 状态 | 证据 / 备注 |
+| 能力 | 状态 | 依据/限制 |
 | --- | --- | --- |
-| Logto 登录 + AIM Token 交换 | IMPLEMENTED | `/auth/logto/exchange`、`/auth/token/refresh`；服务端 `authn.logto` 实测配置 |
-| 二维码登录（Web 扫码） | IMPLEMENTED | `/auth/qr/create|poll|cancel`、`/qr/scan|confirm`；有效期 120s，轮询 2000ms |
-| 设备管理（单端登录、踢线） | IMPLEMENTED | `/devices*`、`/logout-all`；`multiLogin.policy=1` |
-| 好友 / 黑名单 / 申请 | IMPLEMENTED | `/friend/*` 25 个接口 |
-| 群组 / 成员 / 禁言 / 申请 | IMPLEMENTED | `/group/*` 43 个接口 |
-| 消息收发 / 撤回 / 已读 / 补拉 | IMPLEMENTED | `/msg/*` 18 个接口；seq 为 BIGINT 存储、字符串传输 |
-| 会话列表 / 置顶 / 免打扰 | IMPLEMENTED | `/conversation/*` 11 个接口 |
-| 文件与对象存储（RustFS/S3） | IMPLEMENTED | `/object/*`；直传与分片上传、预签名 URL |
-| 表情包（市场/管理/收藏/最近） | IMPLEMENTED | `/sticker/*` 15 个接口 + `/sticker/file/*path`；素材走对象存储 |
-| Reaction | IMPLEMENTED | `/msg/reaction/{add,remove,list}`；本轮仅 Android 侧 UI 调整 |
-| @ Mention | PARTIAL | Server 校验/权限/推送与 SDK 结构化 Mention 仍在推进；Web 不做输入提醒 |
-| 位置分享 | PARTIAL | 已审计，端到端待验收；不采购商业地图 SDK |
-| 单聊 / 群聊音视频（LiveKit） | IMPLEMENTED | `/rtc/*` 21 个接口 + LiveKit webhook + 对账任务；群上限 9 人 |
-| 阅后即焚 / 一次性查看 | IMPLEMENTED | `/msg/ephemeral/*` 7 个接口；`im_message_lifecycle*`、`im_view_once_payload` 表 |
-| 官方账号平台 | IMPLEMENTED（iOS UI PARTIAL） | `/official/*` 43 个接口；Server/Android/Web 已接入，iOS 页面未编译验证 |
-| 内置官方账号（4 个） | IMPLEMENTED | 迁移 `0033`（`oa_aim_team`）、`0035`（security/product/help）；`TestOfficialBuiltinAccounts` PASS |
-| AIM 团队系统通知 | IMPLEMENTED | `share.aimTeamUserID=u_aim_team`；`account.*` 16 类事件 |
-| 管理员封禁 / 强制下线 | IMPLEMENTED | `/admin/users/*` 6 个接口 |
-| 运营统计接口 | IMPLEMENTED（含本轮安全修复） | `/statistics/*` 已挂 `ginAdminAuth` + `ginRequireAdmin` |
-| 消息搜索 | IMPLEMENTED（本地 + 服务端） | `/msg/search_msg`；SDK `im.search` |
-| 推送（FCM / APNs） | PARTIAL | `/third/fcm_update_token` 已存在；iOS APNs 链路未端到端验证 |
-| Web Push | PLANNED | 无实现 |
-| 多环境（staging） | PLANNED | 目前只有 local / 生产两套实际运行配置 |
+| REST 路由与响应封装 | IMPLEMENTED | 257 条路由与 `apiresp` 结构核对；OpenAPI 仅部分覆盖 |
+| 错误码字典 | IMPLEMENTED | 按 `servererrs` 逐码生成并由脚本校验 |
+| WebSocket/事件 | PARTIAL | 协议代码与事件名核对；Token 事件端到端未抓包 |
+| 数据库 | PARTIAL | 迁移静态最终 59 表；隔离空库迁移 NOT_VERIFIED，线上 NOT_VERIFIED |
+| RTC | PARTIAL / NOT_VERIFIED | 代码与端口配置核对；私网 `node_ip`、无 TURN、跨网络/ICE 未验证 |
+| 官方账号 | PARTIAL | Server/代码/golden 充分；iOS/Web 含未提交修改，Android 未重新构建真机 |
+| 阅后即焚 | PARTIAL | Server 表/接口存在；端到端销毁、多端/离线未验证 |
+| 位置分享 | PARTIAL | 代码入口存在；iOS/Web 部分为未提交文件；真机导航未验证 |
+| 登录认证/消息/会话/好友/群组/文件 | PARTIAL（客户端） | Server/SDK 契约较完整；客户端本轮未重新构建/真机验证 |
+| 跨平台功能矩阵 | IMPLEMENTED（文档） | 见 [跨平台功能矩阵](/clients/compatibility-matrix) |
 
-## 4. 非功能现状
+## 3. 已知风险与待确认
 
-| 维度 | 现状 |
-| --- | --- |
-| 多端一致 | Android 为视觉基准；iOS/Web 逐点移植（见 `docs/business/BUSINESS_FLOWS.md` 附注） |
-| 数据保留 | 表情永久；聊天图片/视频/语音/文件默认 15 天；SDK 日志 28 天；头像独立分组保护 |
-| 安全 | 全链路 HTTPS/WSS + 自签 CA 内置；管理员接口二次校验；敏感配置只走环境变量 |
-| 可观测 | Prometheus（api 12002、grafana 13000）+ 日志上传接口 `/logs/upload` |
-| 测试 | Server：8/8 官方账号测试 PASS；Web：vitest 63/63 PASS；Android/iOS 本轮无编译证据（环境阻塞） |
+1. **SDK CI 分支策略冲突**：workflow 仍 `main/develop` 触发，与“仅 SDK 专用分支触发”决策冲突；未修改 SDK 仓库。
+2. **产物不可追溯**：AAR/XCFramework 无来源 commit 记录；WASM build-info 落后；AAR sidecar 哈希过期。
+3. **iOS/Web 未提交修改**：不得宣称为已发布能力，需各自维护者在原仓库提交/验证。
+4. **RTC 生产网络**：私网 `node_ip`、`use_external_ip:false`、未发现 TURN；真实 IP 隐藏、TURN 回退、跨网络媒体均为 NOT_VERIFIED。
+5. **PostgreSQL SSL 差异**：运行容器 `POSTGRES_SSL_MODE=disable`，与安全基线 `require` 不一致；本轮不改生产配置。
+6. **文档站点自定义域名**：`https://www.alsoapp.com/docs-aim/` 与 GitHub Pages 的映射在仓库中无证据（无 CNAME/反代配置）→ NOT_VERIFIED。
 
-## 5. 相关文档
+## 4. 相关文档
 
-[PROJECT_OVERVIEW.md](./overview) · [architecture/SYSTEM_ARCHITECTURE.md](../architecture/system-overview) · [business/BUSINESS_FLOWS.md](/architecture/business-flows) · [audit/DOCUMENTATION_GAP_REGISTER.md](../audit/quality/documentation-gap-register)
+[跨平台功能矩阵](/clients/compatibility-matrix) · [版本矩阵](/release/) · [兼容性](/release/compatibility) · [文档清单](./doc-inventory)

@@ -1,106 +1,112 @@
 ---
 title: "RTC 音视频架构"
-status: IMPLEMENTED
+description: "LiveKit 信令与媒体边界、当前运行配置、已验证项、未验证项与生产风险"
+status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "architecture/RTC_ARCHITECTURE.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: aim-server
+  path: "internal/rtc/、config/aim-rtc.yml；运行容器只读核对"
+  commit: 386986a1853bda210ca7b2df870a3a9503b71662
+lastVerified: 2026-12-29
 ---
 
+# RTC 音视频架构
 
-> 文档状态：IMPLEMENTED（配置全部来自 `config/aim-rtc.yml`；端点来自 `router.go`）
-> 适用范围：通话功能开发、部署 LiveKit、排查连不上/听不到
-> 最后更新时间：2026-12-28
+> 状态：**PARTIAL**。Server 代码/路由与当前容器配置为静态或只读检查；未做真实跨网络通话、ICE Candidate 抓取、TURN 回退与断线恢复验证。
 
-## 1. 架构要点
+## 1. A. 设计目标
 
-- **服务端是唯一签发 LiveKit Token 的一方**；`livekitAPISecret` 只允许出现在服务端配置，客户端永不接触。
-- 每个通话独立 Room：`<roomPrefix>-<call_id>`，默认前缀 `aim`。
-- AIM 业务状态（振铃/接通/结束）与 LiveKit 媒体状态**双轨**：业务态在 AIM（`rtc_calls`、`rtc_group_calls`），媒体态由 LiveKit 权威。
-- 多实例部署时通过 PostgreSQL 租约表 `rtc_reconcile_lease` 选主执行对账。
+1. AIM Server 是唯一签发 LiveKit Token 的一方，`livekitAPISecret` 只在服务端配置。
+2. 每个通话独立 Room：`<roomPrefix>-<call_id>`，默认前缀 `aim`。
+3. 业务状态（`rtc_call` / `rtc_group_call`）在 AIM，媒体状态由 LiveKit 权威；Webhook 与 PostgreSQL 租约对账收敛。
+4. 外部信令经 Nginx WSS 443；媒体使用 LiveKit UDP/TCP；10001 固定保留给 AIM WebSocket。
+5. 不向客户端泄露应隐藏的宿主机真实 IP；公网部署需正确设置 `node_ip` / `use_external_ip` 与必要的 TURN 回退。
 
-## 2. 配置（真实值，禁止写死）
+## 2. B. 当前代码与运行配置（2026-12-29 只读核对）
 
-| 配置项 | 默认 | 注入方式 | 说明 |
-| --- | --- | --- | --- |
-| `rtc.enable` | true | 配置文件 | 关闭则不注册 RTC 能力 |
-| `rtc.livekitURL` | 空 | `RTC_LIVEKITURL` | 下发客户端的信令地址（`wss://rtc.aim.alsoapp.com` 或测试期 `ws://<内网IP>:7880`） |
-| `rtc.livekitAPIURL` | 空 | `RTC_LIVEKITAPIURL` | 服务端调 RoomService 的内部地址；留空从 livekitURL 推导，容器内可能不可达 |
-| `rtc.livekitAPIKey` | 空 | `RTC_LIVEKITAPIKEY` | 非密钥但仍按环境配置 |
-| `rtc.livekitAPISecret` | 空 | `RTC_LIVEKITAPISECRET` | **缺失且 enable=true 时启动失败** |
-| `rtc.roomPrefix` | aim | 配置文件 | Room 命名前缀 |
-| `rtc.callTimeoutSeconds` | 45 | 配置文件 | 振铃超时，超时置 Failed |
-| `rtc.tokenTTLSeconds` | 600 | 配置文件 | LiveKit Token 有效期 |
-| `rtc.limits.audio.maxParticipants` | 9 | 配置文件 | 群语音上限，硬上限 9，超限拒绝启动 |
-| `rtc.limits.video.maxParticipants` | 9 | 配置文件 | 群视频上限 |
-| `rtc.limits.disconnectGraceSeconds` | 30 | 配置文件 | 媒体异常断开保留名额宽限 |
-| `rtc.webhook.*` | 见下 | 配置文件 | LiveKit 回调 |
+| 项 | 当前证据 |
+| --- | --- |
+| `/rtc` 路由 | 21 条（单聊 8、群聊 12、Webhook 1，见路由全表） |
+| `RTC_LIVEKITURL` | `wss://rtc.aim.alsoapp.com`（客户端信令） |
+| `RTC_LIVEKITAPIURL` | 服务端内网调用地址（容器内 `host.docker.internal:7880`） |
+| LiveKit 监听 | `port: 7880`、`rtc.tcp_port: 7881`、`rtc.udp_port: 7882` |
+| `node_ip` | 配置为**私网/内网地址**（本文不复述具体值） |
+| `use_external_ip` | `false` |
+| TURN | 运行配置中**未发现** TURN 配置 |
+| Nginx Stream | 包含 TCP 7881 → LiveKit 7881；UDP 7882 由宿主机直接发布到 LiveKit，不经 Nginx HTTP 反代 |
+| 信令代理 | `rtc.aim.alsoapp.com` → livekit:7880；TLS 在 Nginx 终止 |
+| Webhook | `POST /rtc/webhook/livekit`，JWT HS256 校验，超时 5s、body 上限 1MiB |
 
-Webhook：`enabled=true`，端点 `POST /rtc/webhook/livekit`，JWT（HS256 + iss + exp + sha256(body)）校验；`maxBodyBytes=1048576`（硬上限 8MiB）、`timeoutSeconds=5`、`maxConcurrency=16`、`maxAttempts=5`、`retryBackoffSeconds=5`（指数退避封顶 300s）。
-
-对账（reconcile）：`intervalSeconds=15`（最小 5s）、`queryTimeoutSeconds=5`、`missingRounds=2`（连续两轮异常才修）、`cleanupMaxAttempts=8`、`cleanupRetrySeconds=5`。
-
-## 3. 端点清单（`/rtc` 组 21 个）
-
-单聊：`/rtc/start_call`、`/accept_call`、`/reject_call`、`/cancel_call`、`/end_call`、`/get_call_state`、`/get_incoming_calls`、`/get_token`
-群聊：`/rtc/group/start_call`、`/group/invite`、`/group/accept_call`、`/group/reject_call`、`/group/join_call`、`/group/leave_call`、`/group/end_call`、`/group/remove_member`、`/group/get_call_state`、`/group/get_participants`、`/group/get_incoming_calls`、`/group/report_connection`
-回调：`/rtc/webhook/livekit`
-
-## 4. 网络与部署边界（最容易出错的部分）
+### 2.1 信令路径与媒体路径必须分开
 
 ```mermaid
-graph LR
-  C["客户端"] -->|"WSS 443 → Nginx → livekit:7880"| LK["LiveKit 信令"]
-  C -->|"WebRTC 媒体 UDP/TCP 7881"| LKM["LiveKit 媒体端口"]
-  C -->|"TURN（如需）"| TURN["TURN 服务"]
-  API["aim-api"] -->|"RoomService HTTP"| LKAPI["LiveKit API"]
+flowchart LR
+  C[客户端] -->|"WSS 443 信令"| NG[Nginx]
+  NG -->|"rtc.aim.alsoapp.com"| LK[LiveKit:7880]
+  C -.->|"TCP 7881 回落（经 Nginx Stream）"| LK
+  C -.->|"UDP 7882 媒体（宿主机直发）"| LK
+  API[aim-api] -->|"RoomService HTTP"| LK
   LK -->|"Webhook POST"| API
 ```
 
-必须遵守：
+- 信令可达 ≠ 媒体可达；信令只证明 WSS/Token/Room 可用。
+- 当前 `node_ip` 为私网地址且 `use_external_ip: false`，公网客户端收到的 ICE Candidate 很可能不可达；在完成 ICE/跨网络验证前，**不得宣称真实 IP 隐藏或公网媒体链路已验证**。
+- 当前未配置 TURN，**不得宣称 TURN 回退正常**。
 
-1. **信令**可经 Nginx 反代；**媒体**不能靠普通 HTTP 反代，需要 LiveKit 自己的 UDP/TCP 端口与安全组放行。
-2. RTC 不向客户端暴露应保密的宿主机真实 IP；`livekitURL` 使用域名或受控地址。
-3. 10001 已被 AIM WS 占用，LiveKit 不得使用。
-4. 集群/多节点部署需正确设置 `node_ip` 与 ICE 候选；TURN 与 SSL preread 分流需按现有 Nginx stream 配置演进。
-5. 测试阶段域名为局域网地址属预期，不要为此改 DNS。
+## 3. C. 已完成验证
 
-## 5. 状态机（业务侧）
+| 验证项 | 状态 | 证据 |
+| --- | --- | --- |
+| 代码编译/路由存在 | 部分已验证 | 仓库代码与路由表核对；本轮未重新执行 Go 测试 |
+| 服务端可签发 Token | NOT_VERIFIED（本轮） | 仅静态核对代码与配置，未发起真实调用 |
+| 同局域网内媒体连通 | NOT_VERIFIED（本轮） | 本轮未进行真机通话 |
+| Webhook/对账代码 | 代码存在 | `rtc_reconcile_*`、`rtc_room_cleanup` 等迁移与代码入口；本轮未复跑测试 |
+| Token 过期事件单测 | 部分验证 | `rtc/phase5_events_test.go` 覆盖本地事件；未做端到端 |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Ringing: start_call / group/start_call
-  Ringing --> Accepted: accept_call
-  Ringing --> Missed: callTimeoutSeconds(45s) 到期
-  Ringing --> Canceled: cancel_call
-  Accepted --> Ended: end_call
-  Accepted --> Failed: 媒体异常且超宽限
-  Missed --> [*]
-  Canceled --> [*]
-  Ended --> [*]
-  Failed --> [*]
-```
+## 4. D. 未完成验证（必须保留）
 
-对账任务：若 LiveKit 侧 Room 已消失而 AIM 仍为 Accepted，连续 2 轮确认后置 Ended 并写 `rtc_reconcile_anomalies`；Room 清理失败重试 8 次后转人工处理。
+- ICE Candidate 抓取（确认是否只含私网地址/是否泄露其他地址）。
+- 不同运营商网络互通。
+- Wi-Fi ↔ 移动网络切换。
+- NAT 环境（对称型 NAT）、UDP 被阻断时 TCP 回退、TURN 中继。
+- 通话断线恢复、群组通话多人并发与媒体轨道订阅。
+- 真实 IP 隐藏（当前没有任何证据可标 IMPLEMENTED）。
 
-## 6. 客户端接入要点（Native）
+## 5. E. 生产风险与验证清单
 
-- Android / iOS 均使用 LiveKit **原生 SDK**（Native 集成），与 SDK Core 通过事件桥接：`rtc.group.*` 事件族与 `group.call.*` / `group.media.*` 事件族。
-- 事件语义：`incoming`（来电）、`invited`（被邀入群）、`participant_joined/left/removed`、`full`（满员）、`state_changed`、`token.expiring`（Token 即将过期需换新）。
-- 媒体连接质量事件：`group.media.connected/disconnected/reconnecting/reconnected/failed`。
-- 结束通话后群内留记录、人数达标才开始计时的修复属 Android 侧行为，见 `business/BUSINESS_FLOWS.md`。
+| 风险 | 说明 | 处置建议（本轮仅记录，不改生产配置） |
+| --- | --- | --- |
+| 私网 `node_ip` | 公网客户端无法直连媒体 | 制定切换方案：公网可达地址/受控 IP、`use_external_ip`、安全组与证书切换 |
+| 无 TURN | UDP 受限网络可能完全无法建立媒体 | 评估部署 TURN 并验证 TCP/TLS/TURN 回退 |
+| UDP 直发宿主机 | 依赖安全组与端口映射，易产生“能接通黑屏/无声” | 形成网络验证清单并做跨网络实测 |
+| 仅信令经 Nginx | 误把 Stream 配置当作完整媒体代理 | 文档与验收必须区分信令/媒体 |
 
-## 7. 故障排查速查
+### RTC 网络验证清单
 
-| 现象 | 优先检查 |
-| --- | --- |
-| 401/403 拿不到 Token | `RTC_LIVEKITAPIKEY/SECRET` 是否与 LiveKit 一致 |
-| 能进房但无声音/画面 | UDP 7881 与 TURN 未放行；`node_ip` 错误 |
-| 信令连不上 | `livekitURL` 是否下发为 `wss://rtc.aim.alsoapp.com`；Nginx 是否代理 7880 |
-| 通话状态卡在 Accepted | 对账任务是否在跑（租约表是否被占用）；webhook 是否 4xx |
-| Webhook 大量失败 | 签名校验（sha256(body)）、body 超过 1MiB、处理超 5s |
+- [ ] 不同运营商网络（至少两家）互拨。
+- [ ] Wi-Fi 与移动网络切换（媒体重连）。
+- [ ] NAT 环境（家庭路由/对称 NAT）。
+- [ ] ICE Candidate 地址检查（不向客户端暴露不可达/不应暴露地址）。
+- [ ] UDP 7882 媒体连接。
+- [ ] TCP 7881 回退。
+- [ ] TURN 中继（若部署后）。
+- [ ] 通话断线恢复。
+- [ ] 群组通话（≥3 人）加入/退出/满员。
+- [ ] 媒体连接失败排查路径（日志、Webhook、对账表）。
 
-## 8. 相关文档
+## 6. 端点清单（`/rtc` 21 个）
 
-[../deployment/COMPOSE_AND_INFRA.md](../deployment/docker) · [../integration/THIRD_PARTY_INTEGRATIONS.md](../integration/index) · [DATA_FLOW.md](./business-flows)
+单聊：`start_call`、`accept_call`、`reject_call`、`cancel_call`、`end_call`、`get_call_state`、`get_incoming_calls`、`get_token`。
+群聊：`group/start_call`、`group/invite`、`group/accept_call`、`group/reject_call`、`group/join_call`、`group/leave_call`、`group/end_call`、`group/remove_member`、`group/get_call_state`、`group/get_participants`、`group/get_incoming_calls`、`group/report_connection`。
+回调：`webhook/livekit`。
+
+## 7. 状态机与对账
+
+振铃超时默认 45s；群通话上限默认 9 人；LiveKit Room 消失而 AIM 仍为 Accepted 时，对账任务连续 2 轮确认后收敛并写 `rtc_reconcile_anomalies`。这些参数以 `config/aim-rtc.yml` 与代码为准。
+
+## 8. 事件与客户端
+
+统一协议事件为 `rtc.group.call.*`、`rtc.group.media.*`、`rtc.group.token.expiring`（SDK 本地常量 `group.token.expiring`）。Token 即将过期时换新 Token 并重连媒体，不整通重呼。详见 [事件目录](/api/events) §2.1。
+
+## 9. 相关文档
+
+[域名、端口与 TLS](../deployment/domains) · [网络与 RTC](../deployment/network) · [LiveKit 集成](../integration/livekit) · [SDK RTC](/sdk/rtc-official-account)

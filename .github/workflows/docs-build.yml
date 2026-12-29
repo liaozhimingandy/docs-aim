@@ -52,6 +52,12 @@ jobs:
       - name: 内部链接校验
         run: node scripts/validate-links.mjs
 
+      - name: 文档索引校验
+        run: node scripts/generate-doc-index.mjs --check
+
+      - name: 一致性校验（路由/错误码/数据库/SDK/术语）
+        run: node scripts/validate-consistency.mjs
+
       - name: 构建站点
         run: npm run docs:build
 

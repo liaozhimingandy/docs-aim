@@ -9,6 +9,8 @@ source:
 lastVerified: 2026-12-28
 ---
 
+> **历史同步快照**：本目录由 `scripts/sync-sources.mjs` 自动同步，可能滞后于源仓库当前代码；历史域名/术语仅作追溯，当前规范以同域人工文档为准。
+
 # Web 原始文档（自动同步）
 
 从 `aim-web-demo` 同步。**注意**：Web 仓库的权威副本在云主机 `/home/user/aim-web`，本地 `D:\temp\im\aim-web` 是空壳，同步时以仓库来源为准。本页为手工文件，同步时跳过。

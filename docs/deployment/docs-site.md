@@ -6,12 +6,13 @@ source:
   repository: docs-aim
   path: ".github/workflows/docs-deploy.yml、docs/.vitepress/config.mts"
   commit: UNKNOWN
-lastVerified: 2026-12-28
+lastVerified: 2026-12-29
 ---
 
 # 文档站点部署
 
-> **当前状态（2026-12-28）**：站点通过 GitHub Actions 构建并发布到 **GitHub Pages 项目站点**：<https://liaozhimingandy.github.io/docs-aim/>。
+> **当前状态（2026-12-29）**：站点通过 GitHub Actions 构建并发布到 **GitHub Pages 项目站点**：<https://liaozhimingandy.github.io/docs-aim/>。
+> 背景约定的正式站点地址为 `https://www.alsoapp.com/docs-aim/`；当前仓库未发现 `CNAME`，`docs-deploy.yml` 仅发布到 GitHub Pages，自定义域名到 GitHub Pages 的反向代理/映射关系**未在仓库内体现 → NOT_VERIFIED**。本轮保留 `base: '/docs-aim/'`，不擅自修改 DNS 或部署目标。
 > 站点 `base` 固定为 `/docs-aim/`，放在 `docs/.vitepress/config.mts`。首次发布需仓库 Settings → Pages 的 Source 为 **GitHub Actions**。
 
 ## 1. 构建与配置位置
@@ -33,7 +34,7 @@ docs/
 
 ```bash
 npm ci
-npm run check        # 敏感信息扫描 + 元数据校验 + 链接校验 + 构建
+npm run check        # 敏感信息扫描 + 元数据校验 + 链接校验 + 一致性校验 + 构建
 npm run docs:build   # 只构建，产物在 docs/.vitepress/dist
 npm run preview      # 预览构建产物（带 base 前缀）
 ```
@@ -50,7 +51,7 @@ npm run preview      # 预览构建产物（带 base 前缀）
 | 并发 | `group: pages`，`cancel-in-progress: false`，多个发布串行，不取消已开始的部署 |
 | 步骤 | `npm ci` → 扫描 → 校验 → `vitepress build docs` → `actions/configure-pages` → `actions/upload-pages-artifact` → `actions/deploy-pages` |
 | 失败保护 | 构建/校验失败时 `deploy` job 不会执行，线上版本保持上一次成功部署 |
-| 站点地址 | `https://liaozhimingandy.github.io/docs-aim/` |
+| 站点地址 | GitHub Pages：`https://liaozhimingandy.github.io/docs-aim/`；正式域名映射 `https://www.alsoapp.com/docs-aim/`：NOT_VERIFIED（仓库无 CNAME/反代配置证据） |
 | 仓库名依赖 | `base: '/docs-aim/'` 与仓库名一致；改仓库名需同步改 `base` |
 
 ### 首次开启 Pages（只需一次）

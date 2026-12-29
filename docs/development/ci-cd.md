@@ -49,8 +49,8 @@ graph LR
 
 | 项 | 状态 |
 | --- | --- |
-| SDK CI 最近可确认产物 | iOS `AIMCore.xcframework` 2026-12-26（run 51922820707）→ 不含 official ABI |
-| SDK 分支 `feat/official-account` @ `975f9d7` | 已 push，**未触发 CI**（该分支不在触发列表） |
+| SDK CI 最近可确认产物 | 本轮未调用 GitHub API 核对 run；本地 XCFramework 来源 commit NOT_VERIFIED |
+| SDK 分支 `feat/official-account` @ `9ec1bc9` | 当前工作区干净；workflow 仍为 push `main`/`develop` + tag `v*`，与“仅 SDK 专用分支触发”决策**冲突**（本轮未改 SDK workflow） |
 | iOS `workflow_dispatch` | 需人工点击（本机无 gh CLI / GitHub token，仅有 SSH key） |
 | Server 镜像 | 由 `publish-image.yml` 产出；本轮未部署 |
 | Android/iOS 客户端 CI | 本轮未执行（分支不在触发列表 / 无 macOS） |
@@ -88,3 +88,15 @@ jobs:
 ## 7. 相关文档
 
 [DEVELOPMENT_AND_BUILD.md](./build) · [../release/VERSIONING_AND_RELEASE.md](../release/index) · [../sdk/SDK_BUILD_ARTIFACTS.md](../sdk/build)
+
+## 阶段 B CI 核对（2026-12-29）
+
+| 仓库 | workflow | 实际触发（只读核对） | 备注 |
+| --- | --- | --- | --- |
+| docs-aim | `docs-build.yml` / `docs-deploy.yml` | 已加入元数据、链接、敏感信息、一致性校验 | 本轮扩展 `validate-consistency.mjs` |
+| aim-core-sdk | `.github/workflows/build.yml` | push `[main, develop]`、PR `[main, develop]`、tag `v*`、`workflow_dispatch` | **与项目决策“仅 SDK 专用分支触发”冲突**；本轮仅记录，不修改 |
+| chat | `android-build.yml` | push `main/develop`、tag `v*`、`workflow_dispatch` | 当前分支 `fix/audit-video-http-client` 不在自动触发列表 |
+| chat-ios | `ios-build.yml` | push `main/master/develop`、tag `v*`、PR、`workflow_dispatch` | 当前分支 `feat/v27-quality` 不在自动触发列表；工作区 dirty |
+| aim-web | 本轮未发现独立 workflow | 手动构建 | 工作区 dirty |
+
+> 不修改任何非 docs-aim 仓库的 workflow、发布权限或分支保护。

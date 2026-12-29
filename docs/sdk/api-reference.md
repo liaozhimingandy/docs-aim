@@ -1,117 +1,62 @@
 ---
-title: "SDK API 参考"
-description: "**生命周期/配置**：Initialize、Start、Close、Config、State、OperationID、Logger、SetConnListener **认证**：Auth、Login、LoginStatus、Logout、RefreshToken、SetToke"
+title: "SDK Core API 参考（契约与边界）"
+description: "SDK Core 能力边界、165 个公开 API/152 个 invoke registry 口径、认证/消息/文件/RTC/官方账号/生命周期说明"
 status: PARTIAL
 source:
-  repository: aim-docs-legacy
-  path: "sdk/SDK_API_REFERENCE.md"
-  commit: UNKNOWN
-lastVerified: 2026-12-28
+  repository: aim-core-sdk
+  path: "aim_sdk/testdata/p7b_public_api.golden.txt、p7b_invoke_registry.golden.txt"
+  commit: 9ec1bc947a408ab4bcb35f92c3b75757c5763aa1
+lastVerified: 2026-12-29
 ---
 
+# SDK Core API 参考（契约与边界）
 
-> 文档状态：IMPLEMENTED（方法名逐条取自 `client/*.go` 与 `bindings/unified/`、`aim_sdk/official.go`）
-> 适用范围：客户端接入、SDK 开发
-> 当前版本：与 Server `v27.1.0-beta` 对应的 SDK 快照（161 导出 API / 152 invoke）
-> 最后更新时间：2026-12-28
+> 口径：`aim-core-sdk` 当前 Commit `9ec1bc947a408ab4bcb35f92c3b75757c5763aa1`；public API golden **165** 行，invoke registry golden **152** 行；兼容测试中的 161 为已知过期断言。完整签名以 golden 与 Go 包导出为准，本页不逐条复制 165 个签名。
 
-## 1. 契约快照
+## 1. 导出契约总览
 
-| 指标 | 值 | 真源 |
+| 项 | 数量/值 | 说明 |
 | --- | --- | --- |
-| 导出 API 总数 | 161 | `aim_sdk/testdata/p7b_public_api.golden.txt` |
-| invoke 注册项 | 152 | `aim_sdk/testdata/p7b_invoke_registry.golden.txt` |
-| Go 侧 Client 方法 | 42 | `client/*.go` |
-| 官方账号导出 API | 16 | `aim_sdk/official.go` |
+| Public API golden | 165 | 对外稳定 API 集合；变更需评审并更新 golden |
+| Invoke registry golden | 152 | 桥接层可调用注册表 |
+| 兼容测试断言 | 161 | `p7b_compat_test.go` 仍为旧值，可能失败；不在文档中掩盖 |
+| 事件协议 | `aim.v1` | 统一协议事件名；SDK 本地常量可能无 `rtc.` 前缀 |
 
-## 2. Client 方法（42）
+## 2. 能力域
 
-**生命周期/配置**：`Initialize`、`Start`、`Close`、`Config`、`State`、`OperationID`、`Logger`、`SetConnListener`
-**认证**：`Auth`、`Login`、`LoginStatus`、`Logout`、`RefreshToken`、`SetToken`、`Token`、`UserID`、`DeviceID`、`DeviceInfo`
-**能力入口**：`IM`、`RTC`、`Storage`、`Events`、`Transport`
-**内部（非导出使用）**：`attachBusinessRouter`、`detachBusinessRouter`、`bridgeGroupEvents`、`bridgeRTCEvents`、`buildGroupManager`、`buildManager`、`emitLoginFailed`、`ensureInitialized`、`groupOf`、`installBusinessBridge`、`installDefaultBridges`、`invoke`、`isInitialized`、`logoutInternal`、`managerOf`、`newRTCSignaling`、`startRTC`、`stopRTC`、`watchIncoming`
-
-> 上表中后半部分为包内函数（小写开头），仅列在此说明其存在，**不属于对外契约**。
-
-## 3. 官方账号 API（16）与 ABI 名
-
-| Go API | ABI 方法名 | 说明 |
+| 域 | 代表能力 | 说明 |
 | --- | --- | --- |
-| ListOfficialAccounts | `official.accounts` | 列表（推荐/热门/最新） |
-| GetOfficialAccount | `official.account.get` | 详情 |
-| ResolveOfficialIdentity | `official.account.resolve` | 身份解析（**仅 `im_user_id`**） |
-| FollowOfficialAccount | `official.follow` | 关注 |
-| UnfollowOfficialAccount | `official.unfollow` | 取关（服务端跳过待投递） |
-| SetOfficialNotifyPolicy | `official.notify` | 通知策略 |
-| ListFollowedOfficialAccounts | `official.following` | 我的关注 |
-| OpenOfficialConversation | `official.chat.open` | 打开会话 |
-| SendOfficialMessage | `official.message.send` | 发消息 |
-| GetOfficialFeed | `official.feed` | 信息流 |
-| ListOfficialPosts | `official.posts` | 内容列表 |
-| GetOfficialPost | `official.post.get` | 内容详情 |
-| CreateOfficialPost | `official.post.create` | 创建内容 |
-| — | `official.post.publish` / `official.post.withdraw` | 发布/撤回（ABI 直通） |
-| CreateOfficialBroadcast | `official.broadcast.create` | 创建广播 |
-| PreviewOfficialBroadcast | `official.broadcast.preview` | 预览目标数 |
-| StartOfficialBroadcast | `official.broadcast.start` | 启动广播 |
+| 认证 | Logto exchange、token refresh、设备/会话、登出 | token 不落日志；刷新失败回登录 |
+| 消息 | 发送（clientMsgID 幂等）、补拉（seq 字符串）、搜索、引用、撤回、已读 | 本地 SQLite 持久化；离线和多端同步按 seq |
+| 会话 | 列表、置顶/免打扰、未读、增量同步 | 排序由服务端语义 + 本地缓存一致化 |
+| 好友/群 | 申请、列表、成员、禁言、申请处理 | 变更通过事件驱动刷新 |
+| 文件 | 对象上传/下载、头像、媒体缓存 | 预签名 URL + 稳定对象地址作缓存键 |
+| Reaction / Mention | 消息表情回应、@ 结构 | Reaction 范围以服务端/Android 实现为准；@ 跨端未全验证 |
+| RTC | 单聊/群聊信令、Token 续期事件、媒体控制抽象 | 媒体由平台原生 LiveKit SDK 完成；网络未全验证 |
+| 官方账号 | 列表/详情/关注/内容/广播/成员/审核 | 代码与 golden 已核对；客户端接线未全验证 |
+| 阅后即焚 | 策略、已读、一次性查看、状态 | Server 表/接口存在；端到端销毁未验证 |
+| 位置 | 位置消息内容与地图回调 | 不依赖商业地图授权；各端仅代码入口/部分未提交 |
 
-## 4. 调用形态与双命名约定（高频踩坑）
+## 3. 事件映射（易错）
 
-```go
-// 单值结果：camelCase 包装
-type CreatePostResult struct{ PostID string `json:"postID"` }
-type CreateBroadcastResult struct{ BroadcastID string `json:"broadcastID"` }
-
-// 入参：camelCase
-// {"officialAccountID":"oa_aim_team","postID":"p_01J..."}
-
-// 协议结构：snake_case 透出
-// {"official_account_id":"oa_aim_team","total_targets":1280,"conversation_id":"si_..."}
-```
-
-规则：**包装层用 camelCase，协议层用 snake_case**。写客户端解析时以 DTO 结构体 tag 为准，不要按"看起来统一"去推测。
-
-## 5. 典型调用序列
-
-```go
-c := aim.NewClient(cfg)
-_ = c.Initialize(ctx)                 // 幂等
-_ = c.Login(ctx, logtoToken)          // 内部走 /auth/logto/exchange
-feed, _ := c.GetOfficialFeed(ctx, aim.OfficialFeedReq{OfficialAccountID: "oa_aim_team"})
-_ = c.FollowOfficialAccount(ctx, "oa_aim_security")
-_ = c.Close()
-```
-
-错误处理：统一返回 error，底层携带服务端 `errCode`（见 [../api/ERROR_CODES.md](../api/errors)）。`1501/1506` 需刷新或重新登录，`1952` 需等待限流窗口。
-
-## 6. 事件监听
-
-| 能力 | 方法 | 说明 |
+| SDK 本地常量 | 统一协议/线缆事件名 | 说明 |
 | --- | --- | --- |
-| 注册 | `Events()` + 平台层监听器（Kotlin/Swift/JS） | 多监听器支持 |
-| 移除 | 平台层反注册 | 移除后不再回调 |
-| 连接状态 | `SetConnListener` | 连接/断开/重连 |
-| 业务事件 | 桥接层分发 | 见 [../api/EVENT_CATALOG.md](../api/events) |
+| `group.token.expiring` | `rtc.group.token.expiring` | 群通话 Token 即将过期；换 Token 并重连媒体 |
+| `group.call.*` | `rtc.group.call.*` | 群通话业务事件 |
+| `media.*` | `rtc.group.media.*` | 群通话媒体事件 |
+| `call.*` / `media.*` / `token.expiring` | `rtc.call.*` / `rtc.media.*` / `rtc.token.expiring` | 单聊通话 |
 
-线程要求：回调在 SDK goroutine 中执行；UI 更新必须切主线程（iOS `@MainActor`，Android `Dispatchers.Main`）。
+事件触发、字段与验证程度见 [事件目录](/api/events)。
 
-## 7. 兼容性
+## 4. 各端消费方式
 
-| 项 | 规则 |
-| --- | --- |
-| 新增 API | 必须同时更新 `zz_invoke_registry.go` 与两份 golden |
-| 字段变更 | 只增不减；删字段走子协议大版本 |
-| 客户端升级 | AAR/XCFramework 与 Server 同版本线升级，跨版本需查 [../release/VERSIONING_AND_RELEASE.md](../release/index) |
-| 已废弃 | `aim_id` 相关能力已废弃，不得新增使用 |
+| 端 | 产物 | 约束 |
+| --- | --- | --- |
+| Android | AAR | 禁止直接引用 SDK Core 源码；禁止本地打包 AAR 做集成验证 |
+| iOS | XCFramework | 通过 XcodeGen 工程链接；Cell/XCFramework 版本需可追溯 |
+| Web | WASM + build-info | 当前 build-info 旧 commit，需重新构建同步 |
+| RTC | 平台原生 LiveKit SDK | 不在 SDK Core 内实现编解码 |
 
-## 8. 未验证项（诚实标注）
+## 5. 相关文档
 
-| 项 | 状态 |
-| --- | --- |
-| cgo 相关包（`pkg/db`、`storage/sqlite`）构建与测试 | BLOCKED（MinGW 32 位，无法产 64 位 cgo） |
-| `-race` 数据竞争检测 | BLOCKED（同上） |
-| iOS 侧 16 个官方账号 ABI 的实际调用 | NOT_VERIFIED（XCFramework 仍为旧产物） |
-
-## 9. 相关文档
-
-[SDK_ARCHITECTURE.md](./architecture) · [SDK_BUILD_ARTIFACTS.md](./build) · [../clients/android/ANDROID_GUIDE.md](../clients/android/index)
+[SDK 架构](./architecture) · [构建](./build) · [RTC 与官方账号](./rtc-official-account) · [错误码](/api/errors)
