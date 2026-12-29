@@ -79,7 +79,13 @@ connect();
 
 真实请求帧示例：`{"reqIdentifier":1001,"token":"","sendID":"u_b","operationID":"op-1","msgIncr":"1","data":""}`；响应帧带 `reqIdentifier`、`msgIncr`、`operationID`、`errCode`、`errMsg`、`data`。SDK 封装已处理握手/子协议/心跳/重连，业务端优先使用统一事件。
 
-## 4. 验证清单
+## 4. RTC 来电事件与 ACK 边界
+
+- RTC 来电由 IM WebSocket 下发统一事件 `rtc.call.incoming`（群通话为 `rtc.group.call.incoming` / `rtc.group.call.invited`），Payload 为通话业务事件 DTO（`CallID`、呼叫方/被叫方、`CallType` 等，见 [事件大全](/api/websocket/events)）。收到后由平台 RTC 回调/统一事件总线驱动来电 UI；接听动作调用 `POST /rtc/accept_call`（或群通话 `/rtc/group/accept_call`），媒体连接另走 LiveKit Token（见 [RTC 通话 Demo](./rtc-call.md)）。
+- **ACK 语义**：服务端推送帧（`reqIdentifier: 2001`）不要求客户端逐条回 ACK；客户端把消息按 `conversationID + seq` 落本地库并去重即视为处理完成，离线/漏收用 `newest_seq` + `pull_msg_by_seq` 补齐。WS 请求帧（1001–1007）的“ACK”是带同一 `operationID`/`msgIncr` 的 `Resp` 响应帧：`errCode=0` 表示服务端处理成功；发送消息最终结果以 `1003` 响应或 REST `/msg/send_msg` 响应/发送状态事件为准。
+- WS 的 `Req.data` 在 Go 服务端为 `[]byte`（JSON 中传输为 base64 字符串或由 SDK 以二进制协议帧封装）；业务层不要手拼裸 JSON 直接发 `1003`，应使用 SDK `SendMessage` 或 REST `/msg/send_msg`。
+
+## 5. 验证清单
 
 - 设备 A 发消息后设备 B 实时收到；B 断网期间 A 继续发，B 恢复后通过 `newest_seq` + `pull_msg_by_seq` 完整补齐且无重复。
 - 设备 B 被同类端新登录踢下线后停止重连；重新登录后状态正常。

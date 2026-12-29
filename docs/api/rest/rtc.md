@@ -283,7 +283,13 @@ IM 通话信令与 LiveKit 媒体连接分离；Token 事件见 WebSocket `rtc.g
 
 **请求参数**
 
-未自动解析到标准请求结构；请以 Handler 源码（`internal/api/*.go:`）为准。
+数据来源：`custom`，请求类型 `callActionReq`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `callID` | string | 未标注 | 通话 ID（必填，rtc.go simpleAction 校验）；json:callID；Go: `string` |
+| `deviceID` | string | 未标注 | 设备 ID；json:deviceID；Go: `string` |
+| `reason` | string | 未标注 | 拒接原因；json:reason；Go: `string` |
 
 **请求示例**
 
@@ -292,14 +298,22 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/reject_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **响应参数**
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-未自动解析到响应结构；Handler：`internal/api/*.go:`。
+数据来源：`custom`，响应类型 `CallActionViewResult`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `call` | object | 未标注 | 通话视图，含 callID、callType、callerID、calleeID、state、endReason、createTime、updateTime、answeredTime、endTime 等（rtc.go CallView）；json:call；Go: `rtc.CallView` |
 
 **响应示例**
 
@@ -308,7 +322,23 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "call": {
+      "callID": "",
+      "roomName": "",
+      "callType": 0,
+      "callerID": "",
+      "calleeID": "",
+      "callerDevice": "",
+      "calleeDevice": "",
+      "state": 0,
+      "endReason": "",
+      "createTime": 0,
+      "updateTime": 0,
+      "answeredTime": 0,
+      "endTime": 0
+    }
+  }
 }
 ```
 
@@ -336,7 +366,11 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/reject_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **关联接口**
@@ -373,7 +407,13 @@ IM 通话信令与 LiveKit 媒体连接分离；Token 事件见 WebSocket `rtc.g
 
 **请求参数**
 
-未自动解析到标准请求结构；请以 Handler 源码（`internal/api/*.go:`）为准。
+数据来源：`custom`，请求类型 `callActionReq`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `callID` | string | 未标注 | 通话 ID（必填）；json:callID；Go: `string` |
+| `deviceID` | string | 未标注 | 设备 ID；json:deviceID；Go: `string` |
+| `reason` | string | 未标注 | 取消原因；json:reason；Go: `string` |
 
 **请求示例**
 
@@ -382,14 +422,22 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/cancel_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **响应参数**
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-未自动解析到响应结构；Handler：`internal/api/*.go:`。
+数据来源：`custom`，响应类型 `CallActionViewResult`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `call` | object | 未标注 | 通话视图（rtc.go CallView），字段同上；json:call；Go: `rtc.CallView` |
 
 **响应示例**
 
@@ -398,7 +446,23 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "call": {
+      "callID": "",
+      "roomName": "",
+      "callType": 0,
+      "callerID": "",
+      "calleeID": "",
+      "callerDevice": "",
+      "calleeDevice": "",
+      "state": 0,
+      "endReason": "",
+      "createTime": 0,
+      "updateTime": 0,
+      "answeredTime": 0,
+      "endTime": 0
+    }
+  }
 }
 ```
 
@@ -426,7 +490,11 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/cancel_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **关联接口**
@@ -463,7 +531,13 @@ IM 通话信令与 LiveKit 媒体连接分离；Token 事件见 WebSocket `rtc.g
 
 **请求参数**
 
-未自动解析到标准请求结构；请以 Handler 源码（`internal/api/*.go:`）为准。
+数据来源：`custom`，请求类型 `callActionReq`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `callID` | string | 未标注 | 通话 ID（必填）；json:callID；Go: `string` |
+| `deviceID` | string | 未标注 | 设备 ID；json:deviceID；Go: `string` |
+| `reason` | string | 未标注 | 挂断原因；json:reason；Go: `string` |
 
 **请求示例**
 
@@ -472,14 +546,22 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/end_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **响应参数**
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-未自动解析到响应结构；Handler：`internal/api/*.go:`。
+数据来源：`custom`，响应类型 `CallActionViewResult`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `call` | object | 未标注 | 通话视图（rtc.go CallView），字段同上；json:call；Go: `rtc.CallView` |
 
 **响应示例**
 
@@ -488,7 +570,23 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "call": {
+      "callID": "",
+      "roomName": "",
+      "callType": 0,
+      "callerID": "",
+      "calleeID": "",
+      "callerDevice": "",
+      "calleeDevice": "",
+      "state": 0,
+      "endReason": "",
+      "createTime": 0,
+      "updateTime": 0,
+      "answeredTime": 0,
+      "endTime": 0
+    }
+  }
 }
 ```
 
@@ -516,7 +614,11 @@ curl -X POST \
   'https://api.aim.alsoapp.com/rtc/end_call' \
   -H 'token: YOUR_AIM_TOKEN' \
   -H 'Content-Type: application/json' \
-  -d '{}'
+  -d '{
+  "callID": "",
+  "deviceID": "",
+  "reason": ""
+}'
 ```
 
 **关联接口**
@@ -773,7 +875,16 @@ curl -X POST \
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-响应 `data` 表达式：`token`（未能解析到具体结构，请以 Handler 源码为准）。
+数据来源：`custom`，响应类型 `rtc.JoinToken`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `callID` | string | 未标注 | 通话 ID（internal/rtc/token.go JoinToken）；json:callID；Go: `string` |
+| `roomName` | string | 未标注 | LiveKit 房间名；json:roomName；Go: `string` |
+| `identity` | string | 未标注 | 媒体身份标识；json:identity；Go: `string` |
+| `url` | string | 未标注 | LiveKit 服务地址（客户端媒体连接使用）；json:url；Go: `string` |
+| `token` | string | 未标注 | LiveKit JWT，用于建立媒体连接；json:token；Go: `string` |
+| `expiresAt` | number | 未标注 | Token 过期时间戳（毫秒/秒口径以服务端签发代码为准）；json:expiresAt；Go: `int64` |
 
 **响应示例**
 
@@ -782,7 +893,14 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "callID": "",
+    "roomName": "",
+    "identity": "",
+    "url": "",
+    "token": "",
+    "expiresAt": 0
+  }
 }
 ```
 

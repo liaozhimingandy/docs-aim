@@ -91,13 +91,27 @@ if (tableRoutes.length !== new Set(tableRoutes).size) warn(`route-table.md 存�
 const openapiPath = path.join(docsRoot, 'public', 'api', 'aim-openapi.yaml')
 if (fs.existsSync(openapiPath)) {
   const y = fs.readFileSync(openapiPath, 'utf8')
+  const norm = (p) => p.replace(/:([A-Za-z0-9_]+)/g, '{$1}')
   const paths = [...y.matchAll(/^  (\/[^\s:]+):/gm)].map((m) => m[1])
-  info.push(`OpenAPI paths=${paths.length}（${(paths.length / 257 * 100).toFixed(1)}% of 257）`)
+  // 统计 OpenAPI 的 method+path 操作覆盖数
+  const oaOps = new Set()
+  let curPath = null
+  for (const line of y.split(/\r?\n/)) {
+    const pm = line.match(/^  (\/[^\s:]+):\s*$/)
+    if (pm) { curPath = norm(pm[1]); continue }
+    const mm = line.match(/^    (get|post|put|delete|patch):\s*$/)
+    if (pm || (mm && curPath)) { if (mm && curPath) oaOps.add(`${mm[1].toUpperCase()} ${curPath}`) }
+    if (/^\S/.test(line) && line.trim() && !line.startsWith('paths:')) curPath = null
+  }
+  const normRouteSet = new Set([...routeSet].map((r) => { const [m, ...p] = r.split(' '); return `${m} ${norm(p.join(' '))}` }))
+  const coveredOps = [...normRouteSet].filter((r) => oaOps.has(r)).length
+  info.push(`OpenAPI paths=${paths.length}，operations=${oaOps.size}（覆盖 ${coveredOps}/${normRouteSet.size} = ${normRouteSet.size ? (coveredOps / normRouteSet.size * 100).toFixed(1) : '0.0'}%）`)
   if (routeSet.size) {
     for (const p of paths) {
-      const found = [...routeSet].some((r) => r.split(' ')[1] === p)
+      const found = [...routeSet].some((r) => norm(r.split(' ')[1]) === norm(p))
       if (!found) err(`OpenAPI 声明了 router.go 中不存在的 path: ${p}`)
     }
+    for (const r of normRouteSet) if (!oaOps.has(r)) warn(`OpenAPI 未覆盖路由操作: ${r}`)
   } else warn('OpenAPI 与 router.go 子集关系检查已跳过（无源仓库）')
   if (/^\s+errDlgID:/m.test(y) || /^\s+reqID:/m.test(y)) err('OpenAPI 仍包含 errDlgID/reqID 字段')
   if (!/^\s+errDlt:/m.test(y)) err('OpenAPI 缺少 errDlt 字段')

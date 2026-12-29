@@ -142,21 +142,25 @@ for (const doc of [unifiedDoc, eventsDoc]) {
 // ---------- 5. OpenAPI 覆盖 ----------
 const openapiPath = path.join(docsRoot, 'public', 'api', 'aim-openapi.yaml')
 let openapiPaths = []
+let openapiOps = new Set()
+const normPath = (p) => p.replace(/:([A-Za-z0-9_]+)/g, '{$1}')
 if (exists(openapiPath)) {
   const yaml = read(openapiPath)
   const idx = yaml.indexOf('paths:')
   if (idx >= 0) {
     const lines = yaml.slice(idx).split(/\r?\n/).slice(1)
+    let curPath = null
     for (const line of lines) {
-      if (/^\S/.test(line) && line.trim() !== '') break
-      const m = line.match(/^  (\/[^:]+):\s*$/)
-      if (m) openapiPaths.push(m[1])
+      if (/^\S/.test(line) && line.trim() !== '' && !line.startsWith('paths:')) break
+      const pm = line.match(/^  (\/[^\s:]+):\s*$/)
+      if (pm) { curPath = pm[1]; openapiPaths.push(curPath); continue }
+      const mm = line.match(/^    (get|post|put|delete|patch):\s*$/)
+      if (mm && curPath) openapiOps.add(`${mm[1].toUpperCase()} ${normPath(curPath)}`)
     }
   }
-  const covered = openapiPaths.length
-  const total = rows.length || 0
-  const pct = total ? ((covered / total) * 100).toFixed(1) : '0.0'
-  info.push(`OpenAPI paths：${covered} / REST ${total}（覆盖 ${pct}%，仍缺 ${Math.max(0, total - covered)} 条）`)
+  const coveredOps = rows.filter((r) => openapiOps.has(`${r.method} ${normPath(r.route)}`)).length
+  const pct = rows.length ? ((coveredOps / rows.length) * 100).toFixed(1) : '0.0'
+  info.push(`OpenAPI：paths=${openapiPaths.length}，operations=${openapiOps.size}，覆盖路由操作 ${coveredOps} / ${rows.length}（${pct}%，仍缺 ${Math.max(0, rows.length - coveredOps)} 条）`)
 } else {
   warn('缺少 docs/public/api/aim-openapi.yaml')
 }

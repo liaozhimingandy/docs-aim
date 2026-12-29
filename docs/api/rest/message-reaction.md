@@ -74,7 +74,12 @@ curl -X POST \
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-未自动解析到响应结构；Handler：`internal/api/*.go:`。
+数据来源：`custom`，响应类型 `ReactionSummaryResult`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `messageID` | string | 未标注 | 被操作消息 ID；来源 reaction.go respondSummary；json:messageID；Go: `string` |
+| `reactions` | object[] | 未标注 | 表情聚合数组，元素为 { emoji: string, count: number, userIDs: string[] }（来源 pkg/common/msgcontent/reaction.go ReactionSummary）；json:reactions；Go: `[]ReactionSummary` |
 
 **响应示例**
 
@@ -83,7 +88,10 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "messageID": "",
+    "reactions": []
+  }
 }
 ```
 
@@ -180,7 +188,12 @@ curl -X POST \
 
 统一响应包装：`ApiResponse { errCode: number, errMsg: string, errDlt: string, data?: T }`，成功时 `errCode=0`，业务数据在 `data`。
 
-未自动解析到响应结构；Handler：`internal/api/*.go:`。
+数据来源：`custom`，响应类型 `ReactionSummaryResult`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `messageID` | string | 未标注 | 被操作消息 ID；来源 reaction.go respondSummary；json:messageID；Go: `string` |
+| `reactions` | object[] | 未标注 | 删除后的表情聚合数组，元素为 { emoji: string, count: number, userIDs: string[] }；json:reactions；Go: `[]ReactionSummary` |
 
 **响应示例**
 
@@ -189,7 +202,10 @@ curl -X POST \
   "errCode": 0,
   "errMsg": "",
   "errDlt": "",
-  "data": null
+  "data": {
+    "messageID": "",
+    "reactions": []
+  }
 }
 ```
 

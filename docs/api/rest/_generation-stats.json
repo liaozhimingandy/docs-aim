@@ -66,7 +66,7 @@
     "custom": 133
   },
   "customReqFields": 94,
-  "customRespStruct": 41,
+  "customRespStruct": 47,
   "customRespGinH": 67,
   "customRespRaw": 6,
   "customRespUnknown": [
@@ -104,36 +104,6 @@
       "key": "POST /official/post/detail",
       "expr": "post",
       "reqType": "GetPostReq"
-    },
-    {
-      "key": "POST /msg/reaction/add",
-      "expr": "",
-      "reqType": "reactionRequest"
-    },
-    {
-      "key": "POST /msg/reaction/remove",
-      "expr": "",
-      "reqType": "reactionRequest"
-    },
-    {
-      "key": "POST /rtc/reject_call",
-      "expr": "",
-      "reqType": ""
-    },
-    {
-      "key": "POST /rtc/cancel_call",
-      "expr": "",
-      "reqType": ""
-    },
-    {
-      "key": "POST /rtc/end_call",
-      "expr": "",
-      "reqType": ""
-    },
-    {
-      "key": "POST /rtc/get_token",
-      "expr": "token",
-      "reqType": "callActionReq"
     },
     {
       "key": "POST /admin/users/:user_id/disable",
@@ -188,9 +158,6 @@
     "POST /official/admin/reports",
     "GET /third/prometheus",
     "POST /msg/send_business_notification",
-    "POST /rtc/reject_call",
-    "POST /rtc/cancel_call",
-    "POST /rtc/end_call",
     "POST /rtc/get_incoming_calls",
     "POST /rtc/group/get_incoming_calls",
     "POST /rtc/webhook/livekit",

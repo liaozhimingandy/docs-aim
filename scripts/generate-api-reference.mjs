@@ -795,6 +795,65 @@ for (const r of routes) {
   r.title = routeTitle(r)
 }
 
+// 人工核实并补充的响应结构（来源：aim-server 真实 Handler/struct，仅补充自动解析未能推断的顶层字段）
+// 注意：字段说明中记录真实 Go/JSON 名称与来源，不改变自动生成逻辑。
+function curatedField(jsonName, goType, desc) {
+  return { name: jsonName.charAt(0).toUpperCase() + jsonName.slice(1), jsonName, goType, tagText: `json:"${jsonName}"`, desc }
+}
+const CURATED_RESPONSES = {
+  'POST /msg/reaction/add': {
+    type: 'ReactionSummaryResult',
+    fields: [
+      curatedField('messageID', 'string', '被操作消息 ID；来源 reaction.go respondSummary'),
+      curatedField('reactions', '[]ReactionSummary', '表情聚合数组，元素为 { emoji: string, count: number, userIDs: string[] }（来源 pkg/common/msgcontent/reaction.go ReactionSummary）'),
+    ],
+  },
+  'POST /msg/reaction/remove': {
+    type: 'ReactionSummaryResult',
+    fields: [
+      curatedField('messageID', 'string', '被操作消息 ID；来源 reaction.go respondSummary'),
+      curatedField('reactions', '[]ReactionSummary', '删除后的表情聚合数组，元素为 { emoji: string, count: number, userIDs: string[] }'),
+    ],
+  },
+  'POST /rtc/get_token': {
+    type: 'rtc.JoinToken',
+    fields: [
+      curatedField('callID', 'string', '通话 ID（internal/rtc/token.go JoinToken）'),
+      curatedField('roomName', 'string', 'LiveKit 房间名'),
+      curatedField('identity', 'string', '媒体身份标识'),
+      curatedField('url', 'string', 'LiveKit 服务地址（客户端媒体连接使用）'),
+      curatedField('token', 'string', 'LiveKit JWT，用于建立媒体连接'),
+      curatedField('expiresAt', 'int64', 'Token 过期时间戳（毫秒/秒口径以服务端签发代码为准）'),
+    ],
+  },
+  'POST /rtc/reject_call': { type: 'CallActionViewResult', fields: [curatedField('call', 'rtc.CallView', '通话视图，含 callID、callType、callerID、calleeID、state、endReason、createTime、updateTime、answeredTime、endTime 等（rtc.go CallView）')] },
+  'POST /rtc/cancel_call': { type: 'CallActionViewResult', fields: [curatedField('call', 'rtc.CallView', '通话视图（rtc.go CallView），字段同上')] },
+  'POST /rtc/end_call': { type: 'CallActionViewResult', fields: [curatedField('call', 'rtc.CallView', '通话视图（rtc.go CallView），字段同上')] },
+}
+for (const [key, spec] of Object.entries(CURATED_RESPONSES)) {
+  const target = routes.find((x) => x.key === key)
+  if (!target) continue
+  const rec = { name: spec.type, fields: spec.fields, dir: '' }
+  target.handlerInfo.respType = spec.type
+  target.handlerInfo.respTypeRec = rec
+  target.handlerInfo.respInfo = { kind: 'struct', typeName: spec.type, typeRec: rec, expr: 'manual-verified' }
+  target.handlerInfo.respCurated = true
+}
+// 人工核实并补充的请求结构（来源：Handler ShouldBindJSON 绑定的 callActionReq；不改变自动生成逻辑）
+const CURATED_REQUESTS = {
+  'POST /rtc/reject_call': { type: 'callActionReq', fields: [curatedField('callID', 'string', '通话 ID（必填，rtc.go simpleAction 校验）'), curatedField('deviceID', 'string', '设备 ID'), curatedField('reason', 'string', '拒接原因')] },
+  'POST /rtc/cancel_call': { type: 'callActionReq', fields: [curatedField('callID', 'string', '通话 ID（必填）'), curatedField('deviceID', 'string', '设备 ID'), curatedField('reason', 'string', '取消原因')] },
+  'POST /rtc/end_call': { type: 'callActionReq', fields: [curatedField('callID', 'string', '通话 ID（必填）'), curatedField('deviceID', 'string', '设备 ID'), curatedField('reason', 'string', '挂断原因')] },
+}
+for (const [key, spec] of Object.entries(CURATED_REQUESTS)) {
+  const target = routes.find((x) => x.key === key)
+  if (!target) continue
+  const rec = { name: spec.type, fields: spec.fields, dir: '' }
+  target.handlerInfo.reqType = spec.type
+  target.handlerInfo.reqTypeRec = rec
+  target.handlerInfo.reqCurated = true
+}
+
 function routeTitle(r) {
   const special = {
     'POST /auth/logto/exchange': 'Logto 登录换取 AIM Token',
@@ -851,6 +910,7 @@ function fieldTypeLabel(f) {
 }
 function fieldDesc(f) {
   const bits = []
+  if (f.desc) bits.push(f.desc)
   if (f.tagText?.includes('json:')) bits.push(`json:${f.jsonName}`)
   if (f.formName && f.formName !== f.jsonName) bits.push(`form:${f.formName}`)
   if (f.validate) bits.push(`validate:"${f.validate}"`)
@@ -1112,7 +1172,7 @@ const stats = {
   customRespGinH: routes.filter((r) => r.handlerInfo?.dtoSource === 'custom' && r.handlerInfo.respInfo?.kind === 'gin.H').length,
   customRespRaw: routes.filter((r) => r.handlerInfo?.dtoSource === 'custom' && r.handlerInfo.respInfo?.kind === 'raw').length,
   customRespUnknown: routes.filter((r) => r.handlerInfo?.dtoSource === 'custom' && !r.handlerInfo.respTypeRec && !['gin.H', 'raw'].includes(r.handlerInfo.respInfo?.kind)).map((r) => ({ key: r.key, expr: r.handlerInfo.responseExprText, reqType: r.handlerInfo.reqType })),
-  customReqUnknown: routes.filter((r) => r.handlerInfo?.dtoSource === 'custom' && !(r.handlerInfo.reqFields?.length > 0) && !(r.handlerInfo.queryParams?.length > 0)).map((r) => r.key),
+  customReqUnknown: routes.filter((r) => r.handlerInfo?.dtoSource === 'custom' && !r.handlerInfo.reqTypeRec && !(r.handlerInfo.reqFields?.length > 0) && !(r.handlerInfo.queryParams?.length > 0)).map((r) => r.key),
   unresolvedHandlers: unparsedHandler,
 }
 fs.writeFileSync(path.join(docsRoot, 'api', 'rest', '_generation-stats.json'), JSON.stringify(stats, null, 2) + '\n')

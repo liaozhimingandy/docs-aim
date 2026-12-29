@@ -19,10 +19,10 @@
     "index": "node scripts/generate-doc-index.mjs",
     "secrets": "node scripts/scan-secrets.mjs",
     "routes": "pwsh ./scripts/extract-routes.ps1 -ServerPath ../workspace/aim-server",
-    "validate": "node scripts/validate-docs.mjs && node scripts/validate-links.mjs && node scripts/generate-doc-index.mjs --check && node scripts/validate-consistency.mjs && node scripts/validate-api-coverage.mjs",
+    "validate": "node scripts/validate-docs.mjs && node scripts/validate-links.mjs && node scripts/generate-doc-index.mjs --check && node scripts/validate-consistency.mjs && node scripts/generate-openapi.mjs --check && node scripts/validate-api-coverage.mjs",
     "check": "npm run secrets && npm run index && npm run validate && npm run docs:build",
     "consistency": "node scripts/validate-consistency.mjs",
-    "api:generate": "node scripts/generate-api-reference.mjs && node scripts/generate-sdk-reference.mjs && node scripts/generate-websocket-events.mjs",
+    "api:generate": "node scripts/generate-api-reference.mjs && node scripts/generate-openapi.mjs && node scripts/generate-sdk-reference.mjs && node scripts/generate-websocket-events.mjs",
     "api:coverage": "node scripts/validate-api-coverage.mjs",
     "index:check": "node scripts/generate-doc-index.mjs --check"
   },

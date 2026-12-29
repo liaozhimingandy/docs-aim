@@ -25,7 +25,7 @@
 | CODE_REFERENCE Demo 数量 | **268**（257 条 REST curl + 9 篇业务 Demo + 2 个示例仓库脚本） |
 | ILLUSTRATIVE 示例数量 | **3**（Android Kotlin / iOS Swift / Web TypeScript 登录发送示例） |
 | NOT_VERIFIED Demo 数量 | **0** 个独立 Demo；业务文档中 @ 提及的 SDK 独立方法标注 `NOT_VERIFIED` |
-| OpenAPI 覆盖率 | **18 / 257 = 7.0%**（`docs/public/api/aim-openapi.yaml`；仍缺 239 条，未在本轮扩充） |
+| OpenAPI 覆盖率 | **257 / 257 = 100%**（`docs/public/api/aim-openapi.yaml`：256 个 path、257 个 operation；18 条人工维护完整 Schema + 239 条路径级生成操作。覆盖口径为路径+方法，生成操作不虚构字段 Schema，状态仍为 `PARTIAL`） |
 
 自动校验脚本实测输出（`node scripts/validate-api-coverage.mjs`）：
 - REST route-table 257 条唯一 257，模块页缺失 0，锚点缺失 0
@@ -33,10 +33,11 @@
 - SDK golden 165 方法逐方法条目缺失 0
 - 统一协议方法 98 缺失 0，事件 100 缺失 0
 - Demo 引用 SDK 方法 37 个唯一名称，未确认 0
+- OpenAPI：paths=256，operations=257，覆盖路由操作 257 / 257（100.0%，仍缺 0 条）
 - 结果：`OK（无阻断错误）`
 
-`npm run validate` 通过（validate-docs 220 篇、validate-links 371 篇 1639 链接无死链、doc-index 通过、validate-consistency 通过、validate-api-coverage 通过）。
-`npm run docs:build` 构建成功（VitePress 1.6.4，39.57s）。
+`npm run validate` 通过（validate-docs 220 篇、validate-links 371 篇 1639 链接、doc-index 通过、validate-consistency 通过且 18 条既有警告、`generate-openapi.mjs --check` 通过、validate-api-coverage 通过）。
+`npm run docs:build` 构建成功（VitePress 1.6.4，第二轮改动后重新执行，输出见提交记录/CI `docs-build`）。
 
 ## 2. 交付内容
 
@@ -73,16 +74,18 @@
 
 ### 2.5 自动化与导航
 
-- 新增 `scripts/validate-api-coverage.mjs`：REST 覆盖率/锚点、router.go 对拍（源仓库不存在时优雅降级）、SDK golden 方法覆盖、统一方法与事件覆盖、`rtc.group.token.expiring` 名称一致性、OpenAPI 差异、Demo SDK 方法存在性检查
+- 新增 `scripts/validate-api-coverage.mjs`：REST 覆盖率/锚点、router.go 对拍（源仓库不存在时优雅降级）、SDK golden 方法覆盖、统一方法与事件覆盖、`rtc.group.token.expiring` 名称一致性、OpenAPI 差异（按 operation 统计）、Demo SDK 方法存在性检查
+- 新增 `scripts/generate-openapi.mjs`：从 `docs/api/rest/route-table.md` 补齐缺失 operation（保留 18 条人工 Schema，生成 239 条路径级操作，`--check` 校验同步），并接入 `npm run api:generate` 与 `npm run validate`
+- `docs/api/websocket/protocol.md` 已补充握手/心跳/帧格式/reqIdentifier；`docs/examples/multi-device-sync.md` 补充 RTC 来电事件（`rtc.call.incoming` / 群通话事件）与 ACK 边界说明（WS 推送不逐条回 ACK，请求帧以同 `operationID` 的 `Resp` 为确认；`Req.data` 为 `[]byte`，业务层走 SDK 或 REST）
 - `package.json`：新增 `api:generate`、`api:coverage`，并将 `validate-api-coverage.mjs` 接入 `npm run validate`
 - `docs/.vitepress/config.mts`：侧栏新增 REST 14 模块入口、路由总表、事件大全、SDK 跨平台对照/统一协议、`/examples/` 全部 Demo 入口；保留旧版汇总文档入口
 
 ## 3. 尚未解决的问题与局限
 
-1. **OpenAPI 未扩充**：仍为 18 条 path（7.0%），未覆盖的 239 条已在 `validate-api-coverage.mjs` 输出中持续报告；需后续按模块补全或明确 OpenAPI 仅作为子集规范。
+1. **OpenAPI 路径级全覆盖但 Schema 部分缺失**：OpenAPI 已覆盖 256 path / 257 operation（100%）。18 条既有操作为人工维护完整 Schema；其余 239 条由 `scripts/generate-openapi.mjs` 从 route-table 路径级生成（`x-aim-generated: true`、`x-aim-route-path`、`x-aim-doc`，统一 `ApiResponse` 响应包装，不虚构业务字段 Schema），因此 OpenAPI 状态仍标 `PARTIAL`，字段级 Schema 以后续人工补全为准。`validate-consistency.mjs` 同步归一化 `{param}` 路径参数并按 method+path 统计。
 2. **自定义 Handler 的结构化提取缺口**：
-   - 19 条自定义响应未能自动解析具体结构：`POST /user/get_users_online_status`、`POST /user/get_users_online_token_detail`、`GET/POST /auth/settings`、`POST /official/account/resolve`、`POST /official/account/verify/info`、`POST /official/post/detail`、`POST /msg/reaction/add`、`POST /msg/reaction/remove`、`POST /rtc/reject_call`、`POST /rtc/cancel_call`、`POST /rtc/end_call`、`POST /rtc/get_token`、`POST /admin/users/:user_id/disable|enable|force-logout`、`GET /admin/users/:user_id/status`、`POST /jssdk/get_conversations`、`POST /jssdk/get_active_conversations`。文档已注明“以 Handler 源码为准”，未编造响应 JSON。
-   - 29 条自定义请求未结构化：主要为无请求体/走 helper/查询参数/特殊绑定接口（如 `/user/user_name`、`/auth/devices*`、`/auth/logout*`、`/qr/*/create|refresh|resolve|accept`、`/healthz`、`/readyz`、部分 sticker 列表接口、`/official/admin/verify/list`、`/official/admin/reports`、`GET /third/prometheus`、`POST /msg/send_business_notification`、部分 rtc 拒绝/取消/结束/来电接口、`/rtc/webhook/livekit`、`/jssdk/get_*` 等）。文档已提示以源码为准。
+   - **13 条**自定义响应未能自动解析具体结构：`POST /user/get_users_online_status`、`POST /user/get_users_online_token_detail`、`GET/POST /auth/settings`、`POST /official/account/resolve`、`POST /official/account/verify/info`、`POST /official/post/detail`、`POST /admin/users/:user_id/disable|enable|force-logout`、`GET /admin/users/:user_id/status`、`POST /jssdk/get_conversations`、`POST /jssdk/get_active_conversations`。文档已注明“以 Handler 源码为准”，未编造响应 JSON。（第二轮已人工补全 `POST /msg/reaction/add|remove`、`POST /rtc/get_token`、`POST /rtc/reject_call|cancel_call|end_call` 的请求/响应结构，未知响应由 19 降为 13。）
+   - **26 条**自定义请求未结构化：主要为无请求体/走 helper/查询参数/特殊绑定接口（如 `/user/user_name`、`/auth/devices*`、`/auth/logout*`、`/qr/*/create|refresh|resolve|accept`、`/healthz`、`/readyz`、部分 sticker 列表接口、`/official/admin/verify/list`、`/official/admin/reports`、`GET /third/prometheus`、`POST /msg/send_business_notification`、`POST /rtc/get_incoming_calls`、`/rtc/group/get_incoming_calls`、`/rtc/webhook/livekit`、`/jssdk/get_*` 等）。文档已提示以源码为准。
 3. **Demo 未宣称可运行验证**：本轮没有新增真机/测试环境端到端执行，所有业务 Demo 最高等级为 `CODE_REFERENCE`，没有 `VERIFIED`；后续在测试环境跑通后可逐项升级。
 4. **客户端仓库未逐一审计**：Android/iOS/Web 平台方法来自 `aim-core-sdk` 的 `platforms/android`、`platforms/ios`、`packages/web`；未直接读取 `D:\temp\im\chat`、`D:\temp\im\chat-ios` 及 Linux VM 的 `/home/user/aim-web` 业务层封装，若业务层另有方法映射需以客户端仓库补充。
 5. **@ 提及 SDK 独立方法未核实**：服务端真实内容协议已核实（`AtText = 106`、`atUserList`、`mentions`、`AtAllTag`）；SDK Core golden 165 方法中未发现独立 `CreateAtMessage`，相关说明标 `NOT_VERIFIED`，待 SDK Mention 工作落地后更新。
