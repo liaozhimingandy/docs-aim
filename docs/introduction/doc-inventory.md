@@ -6,7 +6,7 @@ source:
   repository: docs-aim
   path: "docs/**"
   commit: UNKNOWN
-lastVerified: 2026-12-29
+lastVerified: 2026-12-30
 ---
 
 # 全站文档清单
@@ -15,18 +15,19 @@ lastVerified: 2026-12-29
 
 | 分类 | 数量 | 口径 |
 | --- | --- | --- |
-| 正式文档 | 121 | 非 reference、非 audit、非入口页的技术文档 |
+| 正式文档 | 131 | 非 reference、非 audit、非入口页的技术文档 |
 | 入口文件 | 16 | 首页、各章 `index.md` 与 `README.md` |
 | 自动同步 reference | 151 | `docs/**/reference/**` 源仓库原文与自动清单 |
 | 历史审计归档 | 83 | `docs/audit/**` 历史审计与治理记录（不代表当前实现） |
-| 合计 | 371 | 全部 Markdown 文件 |
+| 合计 | 381 | 全部 Markdown 文件 |
 
 ## 正式文档状态分布
 
 | 状态 | 篇数 |
 | --- | --- |
-| IMPLEMENTED | 97 |
+| IMPLEMENTED | 98 |
 | PARTIAL | 24 |
+| UNKNOWN | 9 |
 
 ## 技术决策（ADR）
 
@@ -111,6 +112,7 @@ lastVerified: 2026-12-29
 | [Compose 与基础设施服务](/deployment/docker) | IMPLEMENTED |
 | [文档站点部署](/deployment/docs-site) | PARTIAL |
 | [域名、端口与 TLS](/deployment/domains) | PARTIAL |
+| [AIM Server 环境变量覆盖清单](/deployment/environment-variables) | IMPLEMENTED |
 | [配置参考](/deployment/environment) | IMPLEMENTED |
 | [网络与 RTC](/deployment/network) | PARTIAL |
 | [Nginx 统一入口](/deployment/nginx) | IMPLEMENTED |
@@ -176,6 +178,20 @@ lastVerified: 2026-12-29
 | [日志](/operations/logging) | IMPLEMENTED |
 | [监控与告警](/operations/monitoring) | PARTIAL |
 | [故障排查](/operations/troubleshooting) | PARTIAL |
+
+## quality
+
+| 文档 | 状态 |
+| --- | --- |
+| [AIM 即时通讯弱网与故障注入测试报告](/quality/im-chaos-test-report) | UNKNOWN |
+| [AIM 即时通讯核心代码质量与安全审计](/quality/im-code-audit) | UNKNOWN |
+| [AIM 即时通讯跨平台功能对照矩阵](/quality/im-cross-platform-matrix) | UNKNOWN |
+| [AIM 即时通讯已知问题清单](/quality/im-known-issues) | UNKNOWN |
+| [AIM 即时通讯消息生命周期与核心模块](/quality/im-message-lifecycle) | UNKNOWN |
+| [AIM 即时通讯多设备同步测试报告](/quality/im-multi-device-test-report) | UNKNOWN |
+| [AIM 即时通讯回归测试指南](/quality/im-regression-test-guide) | UNKNOWN |
+| [AIM 即时通讯可靠性审计总览](/quality/im-reliability-overview) | UNKNOWN |
+| [AIM 即时通讯可靠性多轮测试报告](/quality/im-reliability-test-report) | UNKNOWN |
 
 ## 版本与发布
 
